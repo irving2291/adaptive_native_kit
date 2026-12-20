@@ -53,7 +53,8 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   final double? titleSpacing;
 
-  /// Centrar el título en el respaldo. En iOS 26+ siempre va centrado.
+  /// Centrar el título. En iOS 26+ va centrado salvo `false` (un título
+  /// que es una cápsula al lado de volver, como el contacto de un chat).
   final bool? centerTitle;
 
   const GlassAppBar({
@@ -119,7 +120,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
       title: titleWidget,
       titleSpacing: titleSpacing,
-      centerTitle: true,
+      centerTitle: centerTitle ?? true,
       titleTextStyle: TextStyle(
         color: colors.foreground,
         fontSize: 17,
@@ -138,7 +139,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     if (title == null) return null;
     if (subtitle == null || subtitle!.isEmpty) return title;
     final colors = context.glassColors;
-    final center = native || (centerTitle ?? false);
+    final center = centerTitle ?? native;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment:

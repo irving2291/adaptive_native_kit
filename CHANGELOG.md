@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- `GlassAppBar(centerTitle: false)` deja el título a la izquierda también en
+  iOS 26+ (una cápsula al lado de volver).
+
 ## 0.3.0
 
 - Los botones de la barra (`GlassBarGroup`, `GlassBarButton`,

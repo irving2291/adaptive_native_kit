@@ -94,6 +94,17 @@ void main() {
     await _flush(tester);
   });
 
+  testWidgets('nativo: centerTitle false deja el título a la izquierda', (tester) async {
+    GlassSupport.debugNativeOverride = true;
+    await _open(
+      tester,
+      const Scaffold(appBar: GlassAppBar(title: Text('Ana'), centerTitle: false)),
+      platform: TargetPlatform.iOS,
+    );
+    expect(tester.widget<AppBar>(find.byType(AppBar)).centerTitle, isFalse);
+    await _flush(tester);
+  });
+
   testWidgets('nativo: un botón propio a la izquierda reemplaza a volver', (tester) async {
     GlassSupport.debugNativeOverride = true;
     var closed = false;
