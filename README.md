@@ -122,7 +122,9 @@ cd example && flutter test
 
 El CI (`.github/workflows/ci.yml`) corre lo anterior y además compila la app
 de ejemplo para iOS en macOS con Xcode 26, así el Swift se verifica antes de
-llevarlo a una app.
+llevarlo a una app. Necesita GitHub Actions habilitado en la cuenta (hoy no
+corre por la facturación): mientras tanto, el Swift lo compila el CI de la
+app que lo usa (Xcode Cloud).
 
 ## Usarlo desde una app con git subtree
 

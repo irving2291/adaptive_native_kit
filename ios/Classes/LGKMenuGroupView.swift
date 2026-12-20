@@ -109,7 +109,7 @@ struct LGKGroupView: View {
   @Namespace private var namespace
 
   /// The side of each button: 44 pt, Apple's minimum hit target.
-  private let side: CGFloat = 44
+  let side: CGFloat = 44
 
   var body: some View {
     GlassEffectContainer(spacing: 80) {
@@ -168,17 +168,22 @@ struct LGKGroupView: View {
       } label: {
         icon(for: item)
       }
-      .menuStyle(.button)
-      .buttonStyle(.plain)
+      // As cupertino_native_better does for its popup buttons.
+      .menuStyle(.borderlessButton)
       .disabled(!item.enabled)
       .accessibilityLabel(Text(item.label))
     }
   }
 
+  private func role(of entry: LGKMenuEntry) -> ButtonRole? {
+    let role: ButtonRole? = entry.destructive ? .destructive : nil
+    return role
+  }
+
   @ViewBuilder
   private func entries(of section: LGKMenuSection, in item: LGKGroupItem) -> some View {
     ForEach(section.entries) { entry in
-      Button(role: entry.destructive ? .destructive : nil) {
+      Button(role: role(of: entry)) {
         model.onSelected(item.id, entry.value)
       } label: {
         if let symbol = entry.symbol, !symbol.isEmpty {
