@@ -1,0 +1,16 @@
+.dart_tool/
+.packages
+build/
+pubspec.lock
+*.iml
+.idea/
+.DS_Store
+
+example/ios/Pods/
+example/ios/Podfile.lock
+example/ios/Flutter/ephemeral/
+example/ios/Flutter/Generated.xcconfig
+example/ios/Flutter/flutter_export_environment.sh
+example/ios/Runner/GeneratedPluginRegistrant.*
+example/android/.gradle/
+example/android/local.properties

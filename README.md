@@ -1,0 +1,159 @@
+# liquid_glass_kit
+
+Componentes de **Liquid Glass** para Flutter. En un iPhone o iPad con
+**iOS 26 o posterior** cada pieza es una vista nativa de UIKit o SwiftUI
+(metida como platform view); en iOS anterior y en Android, cada una dibuja un
+respaldo en Flutter. No trae colores, textos ni modelos de ninguna app: el
+color de acento y lo demás se configuran con `LiquidGlassTheme`.
+
+Se apoya en [`cupertino_native_better`](https://pub.dev/packages/cupertino_native_better)
+(2.24.2, fijado) para los controles nativos y suma una vista propia en
+SwiftUI: la **cápsula de botones unidos con menús con secciones** (ver abajo).
+
+## Componentes
+
+| Pieza | iOS 26+ (nativo) | Respaldo (iOS < 26, Android) |
+|---|---|---|
+| `GlassTabBar` | `UITabBar` flotante, píldora de vidrio, globo, `UIScrollEdgeEffect` `.soft` debajo; se recoge al bajar (`minimized`) | `NavigationBar` de Material 3 |
+| `GlassSidebar` | Barra lateral de vidrio (tableta) | `NavigationRail` |
+| `GlassBarButton` | `UIButton` `.glass()` de 44 pt; `prominent` → `.prominentGlass()` del acento | `IconButton` con globo |
+| `GlassIconButton` | `UIButton` `.glass()` redondo | El que dé `iconButtonFallbackBuilder`, o un círculo tonal |
+| `GlassFloatingButton` | `UIButton` `.glass()` sobre el contenido | Círculo con sombra |
+| `GlassBarGroup` | Botones unidos en una cápsula (`GlassEffectContainer`) | `IconButton` uno al lado del otro |
+| `GlassMenuGroup` | La cápsula unida con **menús con secciones** dentro (SwiftUI propio) | Menú de Material / hoja de acciones |
+| `GlassMenuButton` | `UIMenu` en vidrio con secciones con título y separadores | Hoja de acciones (iOS) o menú de Material |
+| `GlassBackButton` | Botón redondo de vidrio con `chevron.backward` | Flecha de cada sistema |
+| `GlassTopEdge` | `UIScrollEdgeEffect` `.soft` en vez del fondo de la barra | Fondo de barra de un color |
+| `GlassLargeTitleList` | Título grande de 34 pt que se va al subir; el pequeño (17 pt) entra cuando el grande se fue. Barra sin fondo. Alineación `auto` (izquierda, centro con botón a la izquierda) | — (no se usa: lista normal) |
+| `GlassSearchField` | Campo del sistema en cápsula (no es vidrio: va en el contenido) | El que dé `searchFieldFallbackBuilder`, o `CupertinoSearchTextField` |
+| `showGlassSheet` / `GlassSheetBar` / `GlassTextButton` | Hoja con agarradera: page sheet en iPhone, form sheet en iPad. «Listo» en cápsula del ancho de su texto | Hoja modal de Material 3 |
+| `GlassSurface` | `glassEffect` de SwiftUI detrás de un control de Flutter (no toma toques) | La decoración que se le pase |
+| `GlassBottomPanel` | Tarjeta de vidrio flotante abajo, sin franja | Barra de un color con línea arriba |
+| `GlassComposerBar` | Barra de escribir flotante: «+», campo en cápsula y acción teñida, todo de vidrio | Cápsula y círculo del acento, sin franja |
+| `MeasureHeight` | — | Avisa el alto de lo que flota sobre una lista |
+
+Cuándo hay vidrio nativo: `GlassSupport.isNative(context)` (iOS 26+ de verdad,
+con la plataforma del tema en iOS). En pruebas, `GlassSupport.debugNativeOverride`.
+
+## Uso
+
+```yaml
+dependencies:
+  liquid_glass_kit:
+    path: packages/liquid_glass_kit   # copia con git subtree, ver abajo
+```
+
+```dart
+MaterialApp(
+  builder: (context, child) => LiquidGlassTheme(
+    data: const LiquidGlassThemeData(
+      accentColor: Color(0xFF5B5BD6),   // vidrio teñido, globos, pestaña elegida
+      // Los demás colores salen del ColorScheme si se dejan en null.
+      // Respaldos propios de la app (opcional):
+      // iconButtonFallbackBuilder: (context, b) => MyCircleButton(...),
+      // searchFieldFallbackBuilder: (context, f) => MySearchField(...),
+    ),
+    child: child!,
+  ),
+  home: ...,
+);
+```
+
+La app de ejemplo (`example/`) muestra todas las piezas.
+
+### Botones unidos con un menú con secciones dentro
+
+```dart
+GlassBarGroup(items: [
+  GlassBarItem(icon: Icons.call, sfSymbol: 'phone', tooltip: 'Llamar', onPressed: call),
+  GlassBarItem(
+    icon: Icons.more_horiz,
+    sfSymbol: 'ellipsis',
+    tooltip: 'Más',
+    onPressed: null,
+    sections: const [
+      GlassMenuSection(title: 'Elemento', items: [
+        GlassMenuItem(value: 'pin', label: 'Fijar', sfSymbol: 'pin', icon: Icons.push_pin),
+      ]),
+      GlassMenuSection(items: [
+        GlassMenuItem(value: 'delete', label: 'Borrar', sfSymbol: 'trash',
+            icon: Icons.delete, destructive: true),
+      ]),
+    ],
+    onSectionSelected: (value) => ...,
+  ),
+]);
+```
+
+`CNGlassButtonGroup` de `cupertino_native_better` une los botones pero sus
+botones con menú solo aceptan una lista plana. Cuando algún `GlassBarItem`
+trae `sections`, `GlassBarGroup` usa la vista propia del kit
+(`ios/Classes/LGKMenuGroupView.swift`):
+
+- `GlassEffectContainer` con un `HStack` de círculos de 44 pt; cada uno lleva
+  `.glassEffect(.regular.interactive(), in: Circle())` y
+  `.glassEffectUnion(id:namespace:)`, que funde los círculos en una cápsula.
+  Cada botón pone su propio vidrio (y no uno detrás de toda la fila) para que
+  el toque llegue al botón.
+- Un botón con secciones es un `Menu` de SwiftUI con `Section`: la sección
+  con título lo muestra en gris y las sin título se separan con una línea,
+  como un `UIMenu` con hijos `.displayInline`. `destructive` usa
+  `Button(role: .destructive)`.
+- Canal `liquid_glass_kit/menu_group_<id>`: Dart manda `update`; la vista
+  manda `pressed {index}` y `selected {index, value}`.
+
+Límites de la v0.1: sin globos ni puntos en los botones de esta cápsula (usar
+`GlassBarGroup` sin secciones para eso) y sin color propio para los íconos del
+menú (los del sistema).
+
+## Requisitos
+
+- Flutter 3.38+ y Dart 3.10+.
+- iOS: compilar con **Xcode 26** (SDK de iOS 26). El destino mínimo puede ser
+  iOS 15: el vidrio aparece solo en iOS 26+.
+- CocoaPods (el podspec está en `ios/`).
+
+## Pruebas
+
+```sh
+flutter analyze && flutter test
+cd example && flutter test
+```
+
+El CI (`.github/workflows/ci.yml`) corre lo anterior y además compila la app
+de ejemplo para iOS en macOS con Xcode 26, así el Swift se verifica antes de
+llevarlo a una app.
+
+## Usarlo desde una app con git subtree
+
+Las apps lo llevan copiado en `packages/liquid_glass_kit` con
+[git subtree](https://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging#_subtree_merge)
+(sin credenciales en el CI de la app, porque el código queda dentro del repo):
+
+```sh
+# primera vez
+git subtree add --prefix packages/liquid_glass_kit \
+  https://github.com/irving2291/liquid_glass_kit.git v0.1.0 --squash
+
+# actualizar a otra versión
+git subtree pull --prefix packages/liquid_glass_kit \
+  https://github.com/irving2291/liquid_glass_kit.git v0.2.0 --squash
+```
+
+Los cambios se hacen aquí (en este repo), con su versión y tag; la app solo
+hace `subtree pull`.
+
+## Documentación de Apple
+
+- HIG, Materials (Liquid Glass): https://developer.apple.com/design/human-interface-guidelines/materials
+- HIG, Toolbars: https://developer.apple.com/design/human-interface-guidelines/toolbars
+- HIG, Tab bars: https://developer.apple.com/design/human-interface-guidelines/tab-bars
+- HIG, Pull-down buttons y Menus: https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons
+- HIG, Sheets: https://developer.apple.com/design/human-interface-guidelines/sheets
+- `glassEffect(_:in:)`: https://developer.apple.com/documentation/swiftui/view/glasseffect(_:in:)
+- `GlassEffectContainer`: https://developer.apple.com/documentation/swiftui/glasseffectcontainer
+- `UIScrollEdgeEffect`: https://developer.apple.com/documentation/uikit/uiscrolledgeeffect
+
+## Licencia
+
+Privada. Ver [LICENSE](LICENSE).

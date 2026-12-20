@@ -1,0 +1,30 @@
+name: liquid_glass_kit
+description: >-
+  Liquid Glass components for Flutter. Native on iOS 26+ (tab bar, glass
+  buttons and grouped buttons, menus with sections, sheets, large titles,
+  floating composer), with Flutter fallbacks for earlier iOS and Android.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/irving2291/liquid_glass_kit
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The native controls (UITabBar, UIButton .glass(), glassEffect,
+  # UIScrollEdgeEffect). Pinned: the kit wraps its API closely.
+  cupertino_native_better: 2.24.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: LiquidGlassKitPlugin

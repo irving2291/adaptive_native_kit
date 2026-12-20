@@ -1,0 +1,269 @@
+// Las vistas nativas de iOS 26+ (UITabBar, UIButton .glass(), glassEffect,
+// la cápsula con menús) no existen en `flutter test`: aquí no hay UIKit.
+// Estas pruebas cubren el tema, los respaldos y que el camino nativo se arma
+// con lo que necesita. Cómo se ve el vidrio se revisa en un iPhone.
+import 'package:cupertino_native_better/cupertino_native_better.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_kit/liquid_glass_kit.dart';
+
+const _accent = Color(0xFF7C3AED);
+
+Widget _host(
+  Widget child, {
+  TargetPlatform platform = TargetPlatform.android,
+  LiquidGlassThemeData? theme,
+}) {
+  Widget home = Scaffold(body: Center(child: child));
+  if (theme != null) home = LiquidGlassTheme(data: theme, child: home);
+  return MaterialApp(
+    theme: ThemeData(platform: platform, colorSchemeSeed: Colors.teal),
+    home: home,
+  );
+}
+
+Future<void> _flush(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 2));
+}
+
+const _sections = [
+  GlassMenuSection(title: 'Conversación', items: [
+    GlassMenuItem(value: 'assign', label: 'Asignar', sfSymbol: 'person.badge.plus', icon: Icons.person_add),
+  ]),
+  GlassMenuSection(items: [
+    GlassMenuItem(value: 'delete', label: 'Borrar', sfSymbol: 'trash', icon: Icons.delete, destructive: true),
+  ]),
+];
+
+void main() {
+  tearDown(() => GlassSupport.debugNativeOverride = null);
+
+  group('tema', () {
+    testWidgets('sin LiquidGlassTheme los colores salen del ColorScheme', (tester) async {
+      late GlassColors colors;
+      late ColorScheme scheme;
+      await tester.pumpWidget(_host(Builder(builder: (c) {
+        colors = c.glassColors;
+        scheme = Theme.of(c).colorScheme;
+        return const SizedBox();
+      })));
+      expect(colors.accent, scheme.primary);
+      expect(colors.badge, scheme.error);
+      expect(colors.foreground, scheme.onSurface);
+    });
+
+    testWidgets('el tema manda: acento, globo y ancho de tableta', (tester) async {
+      late BuildContext ctx;
+      await tester.pumpWidget(_host(
+        Builder(builder: (c) {
+          ctx = c;
+          return const SizedBox();
+        }),
+        theme: const LiquidGlassThemeData(
+          accentColor: _accent,
+          badgeColor: Colors.orange,
+          wideLayoutMinWidth: 300,
+        ),
+      ));
+      expect(ctx.glassColors.accent, _accent);
+      // Sin tinta propia, la tinta es el acento.
+      expect(ctx.glassColors.accentInk, _accent);
+      expect(ctx.glassColors.badge, Colors.orange);
+      expect(LiquidGlassTheme.isWide(ctx), isTrue);
+    });
+
+    testWidgets('los respaldos propios de la app se usan en lugar de los del paquete', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(_host(
+        Column(children: [
+          GlassIconButton(icon: Icons.add, sfSymbol: 'plus', tooltip: 'Nuevo', onPressed: () {}),
+          GlassSearchField(controller: controller, hint: 'Buscar'),
+        ]),
+        theme: LiquidGlassThemeData(
+          iconButtonFallbackBuilder: (c, b) => Text('botón ${b.tooltip}'),
+          searchFieldFallbackBuilder: (c, f) => Text('campo ${f.hint} ${f.capsule}'),
+        ),
+      ));
+      expect(find.text('botón Nuevo'), findsOneWidget);
+      expect(find.text('campo Buscar false'), findsOneWidget);
+    });
+  });
+
+  group('respaldo (Android, iOS anterior a 26)', () {
+    testWidgets('fuera de un iPhone real no hay vidrio nativo', (tester) async {
+      late BuildContext ctx;
+      await tester.pumpWidget(_host(Builder(builder: (c) {
+        ctx = c;
+        return const SizedBox();
+      }), platform: TargetPlatform.iOS));
+      expect(GlassSupport.isNative(ctx), isFalse);
+    });
+
+    testWidgets('grupo con secciones: el botón abre el menú de Material con las opciones', (tester) async {
+      String? picked;
+      await tester.pumpWidget(_host(GlassBarGroup(items: [
+        GlassBarItem(icon: Icons.call, sfSymbol: 'phone', tooltip: 'Llamar', onPressed: () {}),
+        GlassBarItem(
+          key: const Key('more'),
+          icon: Icons.more_horiz,
+          sfSymbol: 'ellipsis',
+          tooltip: 'Más',
+          onPressed: null,
+          sections: _sections,
+          onSectionSelected: (v) => picked = v,
+        ),
+      ])));
+      expect(find.byType(UiKitView), findsNothing);
+      await tester.tap(find.byTooltip('Más'));
+      await tester.pumpAndSettle();
+      expect(find.text('Asignar'), findsOneWidget);
+      await tester.tap(find.text('Borrar'));
+      await tester.pumpAndSettle();
+      expect(picked, 'delete');
+    });
+
+    testWidgets('barra de escribir: cápsula y acción redonda del acento, sin franja', (tester) async {
+      var sent = 0;
+      await tester.pumpWidget(_host(
+        GlassComposerBar(
+          field: const TextField(decoration: InputDecoration(border: InputBorder.none)),
+          leadingIcon: Icons.add,
+          leadingTooltip: 'Adjuntar',
+          onLeading: () {},
+          actionIcon: Icons.send,
+          actionTooltip: 'Enviar',
+          onAction: () => sent++,
+        ),
+        theme: const LiquidGlassThemeData(accentColor: _accent),
+      ));
+      final circle = tester.widget<Container>(find.descendant(
+          of: find.byKey(const Key('glass-composer-action')),
+          matching: find.byType(Container)));
+      expect((circle.decoration! as BoxDecoration).color, _accent);
+      expect(find.byType(LiquidGlassContainer), findsNothing);
+      await tester.tap(find.byKey(const Key('glass-composer-action')));
+      expect(sent, 1);
+    });
+
+    testWidgets('MeasureHeight avisa el alto y solo cuando cambia', (tester) async {
+      final heights = <double>[];
+      Widget layer(double h) => _host(MeasureHeight(
+            onChange: heights.add,
+            child: SizedBox(height: h, width: 10),
+          ));
+      await tester.pumpWidget(layer(40));
+      await tester.pump();
+      await tester.pumpWidget(layer(40));
+      await tester.pump();
+      await tester.pumpWidget(layer(90));
+      await tester.pump();
+      expect(heights, [40, 90]);
+    });
+  });
+
+  group('camino nativo (iOS 26+)', () {
+    testWidgets('un grupo con secciones usa la cápsula propia con todo lo que necesita', (tester) async {
+      GlassSupport.debugNativeOverride = true;
+      await tester.pumpWidget(_host(
+        GlassBarGroup(items: [
+          GlassBarItem(icon: Icons.call, sfSymbol: 'phone', tooltip: 'Llamar', onPressed: () {}),
+          GlassBarItem(
+            icon: Icons.more_horiz,
+            sfSymbol: 'ellipsis',
+            tooltip: 'Más',
+            onPressed: null,
+            sections: _sections,
+            onSectionSelected: (_) {},
+            prominent: true,
+          ),
+        ]),
+        platform: TargetPlatform.iOS,
+        theme: const LiquidGlassThemeData(accentColor: _accent),
+      ));
+      final view = tester.widget<UiKitView>(find.byType(UiKitView));
+      expect(view.viewType, kGlassMenuGroupViewType);
+      expect(find.byType(CNGlassButtonGroup), findsNothing);
+      expect(tester.getSize(find.byType(UiKitView)), const Size(88, 44));
+
+      final params = view.creationParams! as Map;
+      final items = params['items'] as List;
+      expect(items, hasLength(2));
+      expect((items[0] as Map)['sections'], isEmpty);
+      final more = items[1] as Map;
+      expect(more['tint'], _accent.toARGB32());
+      final sections = more['sections'] as List;
+      expect((sections[0] as Map)['title'], 'Conversación');
+      expect((sections[1] as Map)['title'], isNull);
+      expect(((sections[1] as Map)['items'] as List).single,
+          containsPair('destructive', true));
+      await _flush(tester);
+    });
+
+    testWidgets('sin secciones sigue siendo el grupo de cupertino_native_better', (tester) async {
+      GlassSupport.debugNativeOverride = true;
+      await tester.pumpWidget(_host(
+        GlassBarGroup(items: [
+          GlassBarItem(icon: Icons.call, sfSymbol: 'phone', tooltip: 'Llamar', onPressed: () {}),
+          GlassBarItem(icon: Icons.notes, sfSymbol: 'note.text', tooltip: 'Notas', onPressed: () {}),
+        ]),
+        platform: TargetPlatform.iOS,
+      ));
+      expect(find.byType(CNGlassButtonGroup), findsOneWidget);
+      expect(find.byType(UiKitView), findsNothing);
+      await _flush(tester);
+    });
+
+    testWidgets('efecto de borde suave, «Listo» del ancho del texto, barra de escribir de vidrio', (tester) async {
+      GlassSupport.debugNativeOverride = true;
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_host(
+        Column(mainAxisSize: MainAxisSize.min, children: [
+          const SizedBox(height: 60, child: GlassTopEdge(color: Colors.white)),
+          const GlassSheetBar(title: 'Hoja', doneLabel: 'Listo'),
+          GlassComposerBar(
+            field: const SizedBox(height: 48),
+            actionIcon: Icons.send,
+            actionTooltip: 'Enviar',
+            onAction: () {},
+          ),
+        ]),
+        platform: TargetPlatform.iOS,
+      ));
+      expect(tester.widget<CNScrollEdgeEffect>(find.byType(CNScrollEdgeEffect)).style,
+          CNScrollEdgeStyle.soft);
+      expect(tester.getSize(find.byKey(const Key('glass-sheet-done'))).width, lessThan(150));
+      // La cápsula del campo y la acción teñida.
+      expect(find.byType(LiquidGlassContainer), findsNWidgets(2));
+      await _flush(tester);
+    });
+
+    testWidgets('título grande: el pequeño entra cuando el grande se fue', (tester) async {
+      GlassSupport.debugNativeOverride = true;
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_host(
+        GlassLargeTitleList(
+          title: 'Inicio',
+          itemCount: 50,
+          itemBuilder: (_, i) => SizedBox(height: 60, child: Text('fila $i')),
+        ),
+        platform: TargetPlatform.iOS,
+      ));
+      double compact() => tester
+          .widget<AnimatedOpacity>(find.ancestor(
+              of: find.byKey(const Key('glass-compact-title')),
+              matching: find.byType(AnimatedOpacity)))
+          .opacity;
+      expect(compact(), 0);
+      await tester.drag(find.text('fila 2'), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(compact(), 1);
+      await _flush(tester);
+    });
+  });
+}

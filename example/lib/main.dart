@@ -1,0 +1,292 @@
+import 'package:flutter/material.dart';
+import 'package:liquid_glass_kit/liquid_glass_kit.dart';
+
+void main() => runApp(const ExampleApp());
+
+/// Muestra todas las piezas del kit. En un iPhone con iOS 26+ son vidrio
+/// nativo; en iOS anterior y en Android, los respaldos de Flutter.
+class ExampleApp extends StatelessWidget {
+  const ExampleApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'liquid_glass_kit',
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.indigo,
+        brightness: Brightness.dark,
+      ),
+      // El tema del kit: aquí solo el color de acento; lo demás sale del
+      // ColorScheme.
+      builder: (context, child) => LiquidGlassTheme(
+        data: const LiquidGlassThemeData(accentColor: Color(0xFF5B5BD6)),
+        child: child!,
+      ),
+      home: const _Home(),
+    );
+  }
+}
+
+class _Home extends StatefulWidget {
+  const _Home();
+
+  @override
+  State<_Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<_Home> {
+  int _tab = 0;
+
+  static const _tabs = [
+    GlassTabItem(
+      icon: Icons.inbox_outlined,
+      sfSymbol: 'tray',
+      activeSfSymbol: 'tray.fill',
+      label: 'Inicio',
+      badge: 3,
+    ),
+    GlassTabItem(
+      icon: Icons.widgets_outlined,
+      sfSymbol: 'square.grid.2x2',
+      activeSfSymbol: 'square.grid.2x2.fill',
+      label: 'Piezas',
+    ),
+    GlassTabItem(
+      icon: Icons.settings_outlined,
+      sfSymbol: 'gearshape',
+      activeSfSymbol: 'gearshape.fill',
+      label: 'Ajustes',
+    ),
+  ];
+
+  void _toast(String text) => ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(text)));
+
+  @override
+  Widget build(BuildContext context) {
+    final floats = GlassTabBar.floats(context, _tabs.length);
+    return Scaffold(
+      extendBody: floats,
+      body: GlassBarActions(
+        actions: [
+          // Botones unidos en una cápsula; el último abre un menú con
+          // secciones dentro de la misma cápsula (GlassMenuGroup).
+          GlassBarGroup(items: [
+            GlassBarItem(
+              icon: Icons.call_outlined,
+              sfSymbol: 'phone',
+              tooltip: 'Llamar',
+              onPressed: () => _toast('Llamar'),
+            ),
+            GlassBarItem(
+              icon: Icons.more_horiz,
+              sfSymbol: 'ellipsis',
+              tooltip: 'Más',
+              onPressed: null,
+              sections: const [
+                GlassMenuSection(title: 'Elemento', items: [
+                  GlassMenuItem(
+                    value: 'pin',
+                    label: 'Fijar',
+                    sfSymbol: 'pin',
+                    icon: Icons.push_pin_outlined,
+                  ),
+                  GlassMenuItem(
+                    value: 'share',
+                    label: 'Compartir',
+                    sfSymbol: 'square.and.arrow.up',
+                    icon: Icons.ios_share,
+                  ),
+                ]),
+                GlassMenuSection(items: [
+                  GlassMenuItem(
+                    value: 'delete',
+                    label: 'Borrar',
+                    sfSymbol: 'trash',
+                    icon: Icons.delete_outline,
+                    destructive: true,
+                  ),
+                ]),
+              ],
+              onSectionSelected: _toast,
+            ),
+          ]),
+        ],
+        child: switch (_tab) {
+          1 => _Pieces(onToast: _toast),
+          _ => _List(title: _tabs[_tab].label),
+        },
+      ),
+      bottomNavigationBar: GlassTabBar(
+        items: _tabs,
+        currentIndex: _tab,
+        onTap: (i) => setState(() => _tab = i),
+      ),
+    );
+  }
+}
+
+/// Una lista con título grande que se encoge.
+class _List extends StatelessWidget {
+  final String title;
+
+  const _List({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassLargeTitleList(
+      title: title,
+      actions: GlassBarActions.of(context),
+      onRefresh: () => Future.delayed(const Duration(seconds: 1)),
+      itemCount: 40,
+      itemBuilder: (context, i) => ListTile(
+        leading: CircleAvatar(child: Text('${i + 1}')),
+        title: Text('Fila ${i + 1}'),
+        subtitle: const Text('El contenido pasa por detrás de la barra'),
+      ),
+    );
+  }
+}
+
+/// Las demás piezas: botones, búsqueda, hoja, menú y barra de escribir.
+class _Pieces extends StatefulWidget {
+  final ValueChanged<String> onToast;
+
+  const _Pieces({required this.onToast});
+
+  @override
+  State<_Pieces> createState() => _PiecesState();
+}
+
+class _PiecesState extends State<_Pieces> {
+  final _search = TextEditingController();
+  final _text = TextEditingController();
+  final _layer = ValueNotifier<double>(0);
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _text.dispose();
+    _layer.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final toast = widget.onToast;
+    return Stack(
+      children: [
+        ValueListenableBuilder<double>(
+          valueListenable: _layer,
+          builder: (context, bottom, _) => GlassLargeTitleList(
+            title: 'Piezas',
+            actions: GlassBarActions.of(context),
+            header: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Row(children: [
+                Expanded(
+                  child: GlassSearchField(controller: _search, hint: 'Buscar'),
+                ),
+                const SizedBox(width: 8),
+                GlassIconButton(
+                  icon: Icons.add,
+                  sfSymbol: 'plus',
+                  tooltip: 'Nuevo',
+                  prominent: true,
+                  onPressed: () => toast('Nuevo'),
+                ),
+              ]),
+            ),
+            padding: EdgeInsets.only(bottom: bottom + 16),
+            itemCount: 4,
+            itemBuilder: (context, i) => switch (i) {
+              0 => ListTile(
+                  title: const Text('Hoja (page sheet / form sheet)'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => showGlassSheet(
+                    context: context,
+                    title: 'Hoja',
+                    doneLabel: 'Listo',
+                    builder: (context, controller) => ListView.builder(
+                      controller: controller,
+                      itemCount: 30,
+                      itemBuilder: (_, i) => ListTile(title: Text('Opción $i')),
+                    ),
+                  ),
+                ),
+              1 => ListTile(
+                  title: const Text('Menú desplegable'),
+                  trailing: GlassMenuButton(
+                    icon: Icons.more_horiz,
+                    sfSymbol: 'ellipsis.circle',
+                    tooltip: 'Opciones',
+                    sections: const [
+                      GlassMenuSection(title: 'Ordenar', items: [
+                        GlassMenuItem(
+                          value: 'date',
+                          label: 'Por fecha',
+                          sfSymbol: 'calendar',
+                          icon: Icons.calendar_today,
+                        ),
+                        GlassMenuItem(
+                          value: 'name',
+                          label: 'Por nombre',
+                          sfSymbol: 'textformat',
+                          icon: Icons.sort_by_alpha,
+                        ),
+                      ]),
+                    ],
+                    onSelected: toast,
+                  ),
+                ),
+              2 => ListTile(
+                  title: const Text('Botón flotante'),
+                  trailing: GlassFloatingButton(
+                    icon: Icons.keyboard_arrow_down,
+                    sfSymbol: 'chevron.down',
+                    tooltip: 'Bajar',
+                    badge: 2,
+                    onPressed: () => toast('Bajar'),
+                  ),
+                ),
+              _ => const ListTile(
+                  title: Text('La barra de escribir flota abajo'),
+                ),
+            },
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: MeasureHeight(
+            onChange: (h) => _layer.value = h,
+            child: GlassComposerBar(
+              field: TextField(
+                controller: _text,
+                minLines: 1,
+                maxLines: 5,
+                decoration: const InputDecoration(
+                  hintText: 'Escribe algo',
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+              leadingIcon: Icons.add,
+              leadingTooltip: 'Adjuntar',
+              onLeading: () => toast('Adjuntar'),
+              actionIcon: Icons.arrow_upward,
+              actionTooltip: 'Enviar',
+              onAction: () {
+                toast(_text.text.isEmpty ? 'Vacío' : _text.text);
+                _text.clear();
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
