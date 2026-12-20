@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- `GlassMenuGroup`: los botones llevan globo con su color o punto, como en
+  `GlassBarGroup`, también los que abren un menú con secciones.
+
 ## 0.1.0
 
 Primera versión, a partir de los componentes de vidrio de una app en

@@ -110,9 +110,9 @@ trae `sections`, `GlassBarGroup` usa la vista propia del kit
 - Canal `liquid_glass_kit/menu_group_<id>`: Dart manda `update`; la vista
   manda `pressed {index}` y `selected {index, value}`.
 
-Límites de la v0.1: sin globos ni puntos en los botones de esta cápsula (usar
-`GlassBarGroup` sin secciones para eso) y sin color propio para los íconos del
-menú (los del sistema).
+Los botones de esta cápsula llevan globo (`badge`, `badgeColor`,
+`badgeTextColor`) o punto (`dot`) como los de `GlassBarGroup`. Límite de la
+v0.1: los íconos del menú usan el color del sistema (sin color propio).
 
 ## Requisitos
 

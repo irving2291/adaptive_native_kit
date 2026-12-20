@@ -45,6 +45,12 @@ struct LGKGroupItem: Identifiable {
   let tint: Color?
   let iconColor: Color?
   let sections: [LGKMenuSection]
+  /// A number over the button (0: none), and its colors.
+  let badge: Int
+  let badgeColor: Color?
+  let badgeTextColor: Color?
+  /// A dot without a number, when there is no badge.
+  let dot: Color?
 }
 
 /// An ARGB integer from Dart's `Color.toARGB32()` as a SwiftUI color.
@@ -88,7 +94,11 @@ func lgkParseItems(_ raw: [[String: Any]]) -> [LGKGroupItem] {
       enabled: (dict["enabled"] as? NSNumber)?.boolValue ?? true,
       tint: lgkColor(dict["tint"]),
       iconColor: lgkColor(dict["iconColor"]),
-      sections: sections
+      sections: sections,
+      badge: (dict["badge"] as? NSNumber)?.intValue ?? 0,
+      badgeColor: lgkColor(dict["badgeColor"]),
+      badgeTextColor: lgkColor(dict["badgeTextColor"]),
+      dot: lgkColor(dict["dot"])
     ))
   }
   return items
@@ -139,6 +149,26 @@ struct LGKGroupView: View {
       .contentShape(Circle())
       .glassEffect(glass(for: item), in: Circle())
       .glassEffectUnion(id: "lgk-group", namespace: namespace)
+      // Over the glass, inside the button's 44 pt so the platform view's
+      // bounds don't clip it; it never takes the tap.
+      .overlay(alignment: .topTrailing) {
+        if item.badge > 0 {
+          Text(item.badge > 99 ? "99+" : "\(item.badge)")
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(item.badgeTextColor ?? Color.white)
+            .padding(.horizontal, 5)
+            .frame(minWidth: 18, minHeight: 18)
+            .background(Capsule().fill(item.badgeColor ?? Color.red))
+            .offset(x: -1, y: 1)
+            .allowsHitTesting(false)
+        } else if let dot = item.dot {
+          Circle()
+            .fill(dot)
+            .frame(width: 9, height: 9)
+            .offset(x: -9, y: 9)
+            .allowsHitTesting(false)
+        }
+      }
   }
 
   @ViewBuilder

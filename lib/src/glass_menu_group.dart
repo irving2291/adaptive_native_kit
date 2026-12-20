@@ -50,6 +50,10 @@ class GlassMenuGroup extends StatefulWidget {
             'enabled': item.onPressed != null || item.hasSections,
             if (item.prominent) 'tint': colors.accent.toARGB32(),
             if (item.prominent) 'iconColor': colors.onAccent.toARGB32(),
+            'badge': item.badge,
+            'badgeColor': (item.badgeColor ?? colors.badge).toARGB32(),
+            'badgeTextColor': (item.badgeTextColor ?? Colors.white).toARGB32(),
+            if (item.dot != null && item.badge <= 0) 'dot': item.dot!.toARGB32(),
             'sections': [
               for (final s in item.sections ?? const <GlassMenuSection>[])
                 if (s.items.isNotEmpty)

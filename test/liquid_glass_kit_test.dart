@@ -191,7 +191,7 @@ void main() {
       GlassSupport.debugNativeOverride = true;
       await tester.pumpWidget(_host(
         GlassBarGroup(items: [
-          GlassBarItem(icon: Icons.call, sfSymbol: 'phone', tooltip: 'Llamar', onPressed: () {}),
+          GlassBarItem(icon: Icons.call, sfSymbol: 'phone', tooltip: 'Llamar', onPressed: () {}, badge: 3, badgeColor: Colors.amber),
           GlassBarItem(
             icon: Icons.more_horiz,
             sfSymbol: 'ellipsis',
@@ -200,6 +200,7 @@ void main() {
             sections: _sections,
             onSectionSelected: (_) {},
             prominent: true,
+            dot: Colors.blue,
           ),
         ]),
         platform: TargetPlatform.iOS,
@@ -214,6 +215,10 @@ void main() {
       final items = params['items'] as List;
       expect(items, hasLength(2));
       expect((items[0] as Map)['sections'], isEmpty);
+      // Globo con su color, y punto cuando no hay número.
+      expect(items[0], containsPair('badge', 3));
+      expect(items[0], containsPair('badgeColor', Colors.amber.toARGB32()));
+      expect(items[1], containsPair('dot', Colors.blue.toARGB32()));
       final more = items[1] as Map;
       expect(more['tint'], _accent.toARGB32());
       final sections = more['sections'] as List;
