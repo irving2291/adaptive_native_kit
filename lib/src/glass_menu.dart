@@ -1,7 +1,8 @@
-import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'glass_bar_group.dart';
 import 'glass_buttons.dart';
+import 'glass_menu_group.dart';
 import 'glass_support.dart';
 import 'glass_theme.dart';
 
@@ -37,8 +38,8 @@ class GlassMenuSection {
 
 /// Un botón de vidrio que abre un menú anclado a él.
 ///
-/// En iOS 26+ es el `UIMenu` del sistema sobre un `UIButton` de vidrio: el
-/// menú crece desde el botón en Liquid Glass, con las secciones separadas y
+/// En iOS 26+ es el círculo de vidrio de 44 pt de la barra ([GlassMenuGroup])
+/// con el menú del sistema: el menú crece desde el botón en Liquid Glass, con las secciones separadas y
 /// su título en gris (`UIMenu` con `.displayInline`), y cada opción con su
 /// SF Symbol a la izquierda. Apple pide un menú así para las acciones que no
 /// caben en la barra («Use a pull-down button to offer a list of actions
@@ -89,52 +90,19 @@ class GlassMenuButton extends StatelessWidget {
   }
 
   Widget _native(BuildContext context, List<GlassMenuSection> sections) {
-    final entries = <CNPopupMenuEntry>[];
-    // El valor de cada opción según su camino en el menú.
-    final byPath = <String, String>{};
-    CNPopupMenuItem item(GlassMenuItem i) => CNPopupMenuItem(
-          label: i.label,
-          icon: CNSymbol(i.sfSymbol),
-          iconColor: i.destructive ? null : iconColor,
-          isDestructive: i.destructive,
-        );
-    for (var s = 0; s < sections.length; s++) {
-      final section = sections[s];
-      if (section.title != null) {
-        byPath.addAll({
-          for (var j = 0; j < section.items.length; j++)
-            '${entries.length},$j': section.items[j].value,
-        });
-        entries.add(CNPopupMenuSubmenu(
-          label: section.title!,
-          style: CNPopupMenuSubmenuStyle.inline,
-          items: [for (final i in section.items) item(i)],
-        ));
-      } else {
-        if (s > 0) entries.add(const CNPopupMenuDivider());
-        for (final i in section.items) {
-          byPath['${entries.length}'] = i.value;
-          entries.add(item(i));
-        }
-      }
-    }
-    return SizedBox(
-      width: kGlassButtonSize,
-      height: kGlassButtonSize,
-      child: CNPopupMenuButton.icon(
-        buttonIcon: CNSymbol(sfSymbol, size: 17),
-        size: kGlassButtonSize,
-        buttonStyle:
-            prominent ? CNButtonStyle.prominentGlass : CNButtonStyle.glass,
-        tint: prominent ? context.glassColors.accent : null,
-        semanticLabel: tooltip,
-        items: entries,
-        onPathSelected: (path) {
-          final value = byPath[path.join(',')];
-          if (value != null) onSelected(value);
-        },
+    // El mismo círculo de vidrio de 44 pt que los demás botones de la barra
+    // (GlassMenuGroup), con el menú nativo con secciones.
+    return GlassMenuGroup(items: [
+      GlassBarItem(
+        icon: icon,
+        sfSymbol: sfSymbol,
+        tooltip: tooltip,
+        onPressed: null,
+        sections: sections,
+        onSectionSelected: onSelected,
+        prominent: prominent,
       ),
-    );
+    ]);
   }
 
   Widget _cupertinoFallback(

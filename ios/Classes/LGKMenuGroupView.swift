@@ -2,20 +2,19 @@ import Flutter
 import SwiftUI
 import UIKit
 
-// A row of glass buttons merged into one capsule, where any button can open
-// a menu with titled sections and separators (iOS 26+).
+// The bar's glass buttons (iOS 26+): a lone button is a 44 pt circle, and a
+// group is one 44 pt capsule with its buttons side by side, where any button
+// can open a menu with titled sections and separators.
 //
-// `cupertino_native_better`'s `CNGlassButtonGroup` merges the buttons the
-// same way, but its popup buttons only take a flat list of items. Here each
-// button is a circle with `.glassEffect(.regular.interactive())` joined to
-// the others with `.glassEffectUnion` inside a `GlassEffectContainer`, and a
-// button with sections is a SwiftUI `Menu` whose content is `Section`s: a
+// One glass layer only: a `Capsule()` (radius = height / 2) with
+// `.glassEffect(.regular.interactive())`, behind the buttons. No
+// `GlassEffectContainer` and no `.glassEffectUnion` of circles: blending
+// separate shapes is what made the edge of the group wavy. The glass is a
+// background, so the buttons on top take the taps.
+//
+// A button with sections is a SwiftUI `Menu` whose content is `Section`s: a
 // titled section shows its title in gray, untitled ones are split by a
 // separator, as a `UIMenu` with `.displayInline` children.
-//
-// Each button applies its own glass (instead of one glass behind the whole
-// row) so the button's own gesture handling wraps the glass and taps reach
-// it; that is also what `cupertino_native_better` found to work.
 //
 // Channel `liquid_glass_kit/menu_group_<viewId>`:
 //   Dart → native: `update` with the same map as the creation params.
@@ -116,26 +115,38 @@ final class LGKGroupModel: ObservableObject {
 @available(iOS 26.0, *)
 struct LGKGroupView: View {
   @ObservedObject var model: LGKGroupModel
-  @Namespace private var namespace
+  /// The bar's metrics (a navigation bar's glass buttons in iOS 26): 44 pt
+  /// tall; a lone button is a 44 pt circle; in a group each button is 36 pt
+  /// wide with 4 pt at each end, so two buttons make an 80 × 44 capsule.
+  /// Keep in step with `GlassMenuGroup.sizeFor` in Dart.
+  static let height: CGFloat = 44
+  static let groupItemWidth: CGFloat = 36
+  static let groupInset: CGFloat = 4
 
-  /// The side of each button: 44 pt, Apple's minimum hit target.
-  let side: CGFloat = 44
+  private var single: Bool { model.items.count <= 1 }
 
   var body: some View {
-    GlassEffectContainer(spacing: 80) {
-      HStack(alignment: .center, spacing: 0) {
-        ForEach(model.items) { item in
-          cell(for: item)
-        }
+    HStack(alignment: .center, spacing: 0) {
+      ForEach(model.items) { item in
+        cell(for: item)
+          .frame(width: single ? Self.height : Self.groupItemWidth, height: Self.height)
       }
+    }
+    .padding(.horizontal, single ? 0 : Self.groupInset)
+    .frame(height: Self.height)
+    .background {
+      Capsule()
+        .fill(Color.clear)
+        .glassEffect(groupGlass, in: Capsule())
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     .ignoresSafeArea()
   }
 
-  private func glass(for item: LGKGroupItem) -> Glass {
+  /// The material stays `.regular`; only a lone prominent button is tinted.
+  private var groupGlass: Glass {
     var glass: Glass = .regular
-    if let tint = item.tint {
+    if single, let tint = model.items.first?.tint {
       glass = glass.tint(tint)
     }
     return glass.interactive()
@@ -143,29 +154,29 @@ struct LGKGroupView: View {
 
   private func icon(for item: LGKGroupItem) -> some View {
     Image(systemName: item.symbol)
+      // The bar's glyph: 17 pt, regular weight, medium scale.
       .font(.system(size: 17, weight: .regular))
+      .imageScale(.medium)
       .foregroundStyle(item.iconColor ?? Color.primary)
-      .frame(width: side, height: side)
-      .contentShape(Circle())
-      .glassEffect(glass(for: item), in: Circle())
-      .glassEffectUnion(id: "lgk-group", namespace: namespace)
-      // Over the glass, inside the button's 44 pt so the platform view's
-      // bounds don't clip it; it never takes the tap.
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .contentShape(Rectangle())
+      // Inside the button's frame so the platform view's bounds don't clip
+      // it; it never takes the tap.
       .overlay(alignment: .topTrailing) {
         if item.badge > 0 {
           Text(item.badge > 99 ? "99+" : "\(item.badge)")
             .font(.system(size: 11, weight: .semibold))
             .foregroundStyle(item.badgeTextColor ?? Color.white)
-            .padding(.horizontal, 5)
-            .frame(minWidth: 18, minHeight: 18)
+            .padding(.horizontal, 4)
+            .frame(minWidth: 16, minHeight: 16)
             .background(Capsule().fill(item.badgeColor ?? Color.red))
-            .offset(x: -1, y: 1)
+            .offset(x: 0, y: 3)
             .allowsHitTesting(false)
         } else if let dot = item.dot {
           Circle()
             .fill(dot)
-            .frame(width: 9, height: 9)
-            .offset(x: -9, y: 9)
+            .frame(width: 8, height: 8)
+            .offset(x: -6, y: 10)
             .allowsHitTesting(false)
         }
       }

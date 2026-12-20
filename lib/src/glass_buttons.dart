@@ -1,5 +1,7 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
+import 'glass_bar_group.dart';
+import 'glass_menu_group.dart';
 import 'glass_support.dart';
 import 'glass_theme.dart';
 
@@ -223,8 +225,9 @@ class _NativeGlassButton extends StatelessWidget {
 
 /// Un botón de la barra de arriba (por ejemplo, notificaciones).
 ///
-/// En iOS 26+ es un `UIButton` de vidrio de 44 pt, como los botones de la
-/// barra de navegación del sistema, que en iOS 26 llevan vidrio (HIG,
+/// En iOS 26+ es un círculo de vidrio de 44 pt con su SF Symbol de 17 pt, la
+/// misma vista que [GlassBarGroup] ([GlassMenuGroup]), como los botones de
+/// la barra de navegación del sistema, que en iOS 26 llevan vidrio (HIG,
 /// Toolbars). Antes de iOS 26 y en Android, el `IconButton` de la barra de
 /// siempre, con el globo rojo.
 class GlassBarButton extends StatelessWidget {
@@ -257,15 +260,16 @@ class GlassBarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (GlassSupport.isNative(context)) {
-      return _NativeGlassButton(
-        sfSymbol: sfSymbol,
-        tooltip: tooltip,
-        onPressed: onPressed,
-        badge: badge,
-        size: kGlassButtonSize,
-        style: prominent ? CNButtonStyle.prominentGlass : CNButtonStyle.glass,
-        tint: prominent ? context.glassColors.accent : null,
-      );
+      return GlassMenuGroup(items: [
+        GlassBarItem(
+          icon: icon,
+          sfSymbol: sfSymbol,
+          tooltip: tooltip,
+          onPressed: onPressed,
+          badge: badge,
+          prominent: prominent,
+        ),
+      ]);
     }
     final ink = context.glassColors.foreground;
     return IconButton(

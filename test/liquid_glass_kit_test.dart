@@ -209,7 +209,8 @@ void main() {
       final view = tester.widget<UiKitView>(find.byType(UiKitView));
       expect(view.viewType, kGlassMenuGroupViewType);
       expect(find.byType(CNGlassButtonGroup), findsNothing);
-      expect(tester.getSize(find.byType(UiKitView)), const Size(88, 44));
+      // Una sola cápsula de 44 pt: 36 pt por botón y 4 pt en cada punta.
+      expect(tester.getSize(find.byType(UiKitView)), const Size(80, 44));
 
       final params = view.creationParams! as Map;
       final items = params['items'] as List;
@@ -229,17 +230,63 @@ void main() {
       await _flush(tester);
     });
 
-    testWidgets('sin secciones sigue siendo el grupo de cupertino_native_better', (tester) async {
+    testWidgets('sin secciones también es la cápsula propia, no el grupo que funde círculos', (tester) async {
       GlassSupport.debugNativeOverride = true;
       await tester.pumpWidget(_host(
         GlassBarGroup(items: [
           GlassBarItem(icon: Icons.call, sfSymbol: 'phone', tooltip: 'Llamar', onPressed: () {}),
           GlassBarItem(icon: Icons.notes, sfSymbol: 'note.text', tooltip: 'Notas', onPressed: () {}),
+          GlassBarItem(icon: Icons.notifications, sfSymbol: 'bell', tooltip: 'Avisos', onPressed: () {}),
         ]),
         platform: TargetPlatform.iOS,
       ));
-      expect(find.byType(CNGlassButtonGroup), findsOneWidget);
-      expect(find.byType(UiKitView), findsNothing);
+      expect(find.byType(CNGlassButtonGroup), findsNothing);
+      final view = tester.widget<UiKitView>(find.byType(UiKitView));
+      expect(view.viewType, kGlassMenuGroupViewType);
+      expect(tester.getSize(find.byType(UiKitView)), const Size(116, 44));
+      await _flush(tester);
+    });
+
+    testWidgets('un botón de barra solo es un círculo de 44 pt de la misma vista', (tester) async {
+      GlassSupport.debugNativeOverride = true;
+      await tester.pumpWidget(_host(
+        GlassBarButton(icon: Icons.add, sfSymbol: 'plus', tooltip: 'Nuevo', prominent: true, onPressed: () {}),
+        platform: TargetPlatform.iOS,
+        theme: const LiquidGlassThemeData(accentColor: _accent),
+      ));
+      final view = tester.widget<UiKitView>(find.byType(UiKitView));
+      expect(view.viewType, kGlassMenuGroupViewType);
+      expect(tester.getSize(find.byType(UiKitView)), const Size(44, 44));
+      final item = ((view.creationParams! as Map)['items'] as List).single as Map;
+      expect(item['sfSymbol'], 'plus');
+      expect(item['tint'], _accent.toARGB32());
+      await _flush(tester);
+    });
+
+    testWidgets('un menú simple va como una sección sin título y devuelve el índice', (tester) async {
+      GlassSupport.debugNativeOverride = true;
+      await tester.pumpWidget(_host(
+        GlassBarGroup(items: [
+          GlassBarItem(
+            icon: Icons.sort,
+            sfSymbol: 'arrow.up.arrow.down',
+            tooltip: 'Ordenar',
+            onPressed: null,
+            menu: const [
+              GlassMenuAction(label: 'Fecha', sfSymbol: 'calendar', icon: Icons.calendar_today),
+              GlassMenuAction(label: 'Nombre', sfSymbol: 'textformat', icon: Icons.sort_by_alpha),
+            ],
+            onSelected: (_) {},
+          ),
+        ]),
+        platform: TargetPlatform.iOS,
+      ));
+      final view = tester.widget<UiKitView>(find.byType(UiKitView));
+      final item = ((view.creationParams! as Map)['items'] as List).single as Map;
+      expect(item['enabled'], isTrue);
+      final section = (item['sections'] as List).single as Map;
+      expect(section['title'], isNull);
+      expect(((section['items'] as List)[1] as Map)['value'], '1');
       await _flush(tester);
     });
 

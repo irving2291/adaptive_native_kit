@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0
+
+- Los botones de la barra (`GlassBarGroup`, `GlassBarButton`,
+  `GlassMenuButton`) usan todos la vista propia `GlassMenuGroup`: una sola
+  capa de vidrio con forma `Capsule()` (radio = alto / 2) detrás de los
+  botones. Antes cada botón era un círculo de vidrio y un
+  `GlassEffectContainer` los fundía; esa mezcla dejaba el borde ondulado.
+- Medidas de la barra: 44 pt de alto, un botón solo es un círculo de 44 pt y
+  en una cápsula cada botón mide 36 pt con 4 pt en las puntas (dos botones:
+  80 × 44). La vista de Flutter tiene exactamente ese tamaño, así nada se
+  estira.
+- Íconos: SF Symbols de 17 pt, peso regular y escala media.
+- El material no cambia: `.regular`, interactivo.
+- Un menú simple (`GlassBarItem.menu`) va como una sección sin título.
+
 ## 0.2.0
 
 - `GlassAppBar`: la barra de arriba de una pantalla en lugar del `AppBar` de

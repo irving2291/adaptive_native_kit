@@ -18,12 +18,12 @@ SwiftUI: la **cápsula de botones unidos con menús con secciones** (ver abajo).
 | `GlassActionBar` | Barra de acciones de abajo sin franja: estado corto a la izquierda y botones de vidrio, el principal (`prominent`) teñido a la derecha | `fallback` (la barra de la app) o una barra con botones de Material |
 | `GlassTabBar` | `UITabBar` flotante, píldora de vidrio, globo, `UIScrollEdgeEffect` `.soft` debajo; se recoge al bajar (`minimized`) | `NavigationBar` de Material 3 |
 | `GlassSidebar` | Barra lateral de vidrio (tableta) | `NavigationRail` |
-| `GlassBarButton` | `UIButton` `.glass()` de 44 pt; `prominent` → `.prominentGlass()` del acento | `IconButton` con globo |
+| `GlassBarButton` | Círculo de vidrio de 44 pt (la vista de `GlassMenuGroup`) con su SF Symbol de 17 pt; `prominent` → teñido del acento | `IconButton` con globo |
 | `GlassIconButton` | `UIButton` `.glass()` redondo | El que dé `iconButtonFallbackBuilder`, o un círculo tonal |
 | `GlassFloatingButton` | `UIButton` `.glass()` sobre el contenido | Círculo con sombra |
-| `GlassBarGroup` | Botones unidos en una cápsula (`GlassEffectContainer`) | `IconButton` uno al lado del otro |
-| `GlassMenuGroup` | La cápsula unida con **menús con secciones** dentro (SwiftUI propio) | Menú de Material / hoja de acciones |
-| `GlassMenuButton` | `UIMenu` en vidrio con secciones con título y separadores | Hoja de acciones (iOS) o menú de Material |
+| `GlassBarGroup` | Una sola cápsula de vidrio de 44 pt con los botones dentro (36 pt cada uno, 4 pt en las puntas), menús con secciones si hay | `IconButton` uno al lado del otro |
+| `GlassMenuGroup` | La vista propia (SwiftUI) de todos los botones de barra: **una sola capa** `Capsule()` con `.glassEffect(.regular.interactive())` detrás de los botones, SF Symbols de 17 pt peso regular escala media, y `Menu` con `Section` | Menú de Material / hoja de acciones |
+| `GlassMenuButton` | Círculo de vidrio de 44 pt con el menú del sistema, con secciones con título y separadores | Hoja de acciones (iOS) o menú de Material |
 | `GlassBackButton` | Botón redondo de vidrio con `chevron.backward` | Flecha de cada sistema |
 | `GlassTopEdge` | `UIScrollEdgeEffect` `.soft` en vez del fondo de la barra | Fondo de barra de un color |
 | `GlassLargeTitleList` | Título grande de 34 pt que se va al subir; el pequeño (17 pt) entra cuando el grande se fue. Barra sin fondo. Alineación `auto` (izquierda, centro con botón a la izquierda) | — (no se usa: lista normal) |

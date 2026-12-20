@@ -91,13 +91,13 @@ class GlassBarItem {
 
 /// Los botones de la barra de arriba que van juntos (por ejemplo llamar, notas y más).
 ///
-/// En iOS 26+ es una sola cápsula de vidrio nativa con los botones dentro
-/// (`GlassEffectContainer` de SwiftUI, donde el vidrio de los botones se
-/// funde en una pieza), como agrupa el sistema los botones de una barra de
+/// En iOS 26+ es una sola cápsula de vidrio nativa de 44 pt con los botones
+/// dentro ([GlassMenuGroup]: una `Capsule()` con `.glassEffect`, sin formas
+/// que se fundan), como agrupa el sistema los botones de una barra de
 /// navegación: «Group related bar items» y «In iOS 26 and later, bar items
 /// share a Liquid Glass background» (HIG, Toolbars). Un solo botón es un
-/// [GlassBarButton] redondo. Antes de iOS 26 y en Android son los
-/// `IconButton` de siempre, uno al lado del otro.
+/// círculo de 44 pt. Antes de iOS 26 y en Android son los `IconButton` de
+/// siempre, uno al lado del otro.
 ///
 /// https://developer.apple.com/design/human-interface-guidelines/toolbars
 class GlassBarGroup extends StatelessWidget {
@@ -108,112 +108,15 @@ class GlassBarGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final native = GlassSupport.isNative(context);
-    if (native && items.any((i) => i.hasSections)) {
-      // Con un menú de secciones: la cápsula propia, en SwiftUI.
+    if (GlassSupport.isNative(context)) {
+      // Una sola cápsula de vidrio nativa, con menús con secciones si hay.
       return GlassMenuGroup(items: items);
-    }
-    if (native && items.length == 1 && !items.first.hasMenu) {
-      final item = items.first;
-      return _withDot(
-        item,
-        GlassBarButton(
-          icon: item.icon,
-          sfSymbol: item.sfSymbol,
-          tooltip: item.tooltip,
-          onPressed: item.onPressed,
-          badge: item.badge,
-        ),
-        size: kGlassButtonSize,
-      );
-    }
-    if (native) {
-      // Con espacio cero, el vidrio de los botones se funde en una cápsula.
-      final group = Semantics(
-        // El grupo nativo no da nombres a VoiceOver: van aquí, en orden.
-        label: items.map((i) => i.tooltip).join(', '),
-        child: CNGlassButtonGroup(
-          spacing: 0,
-          buttons: [
-            for (final item in items)
-              if (item.hasMenu)
-                CNButtonData.popup(
-                  icon: CNSymbol(item.sfSymbol, size: 17),
-                  popupItems: [
-                    for (final a in item.menu!)
-                      CNButtonDataPopupItem(label: a.label, sfSymbol: a.sfSymbol),
-                  ],
-                  onMenuSelected: (i) => item.onSelected?.call(i),
-                  config: _nativeConfig,
-                )
-              else
-                CNButtonData.icon(
-                  icon: CNSymbol(item.sfSymbol, size: 17),
-                  onPressed: item.onPressed,
-                  enabled: item.onPressed != null,
-                  badgeCount: item.badge > 0 ? item.badge : null,
-                  config: _nativeConfig,
-                ),
-          ],
-        ),
-      );
-      final dots = [
-        for (var i = 0; i < items.length; i++)
-          if (items[i].dot != null && items[i].badge <= 0) i,
-      ];
-      if (dots.isEmpty) return group;
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          group,
-          for (final i in dots)
-            Positioned(
-              left: kGlassButtonSize * (i + 1) - 14,
-              top: 10,
-              child: IgnorePointer(child: _Dot(color: items[i].dot!)),
-            ),
-        ],
-      );
     }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [for (final item in items) _FallbackBarButton(item: item)],
     );
   }
-
-  static const _nativeConfig = CNButtonDataConfig(
-    style: CNButtonStyle.glass,
-    width: kGlassButtonSize,
-    minHeight: kGlassButtonSize,
-  );
-
-  Widget _withDot(GlassBarItem item, Widget button, {required double size}) {
-    if (item.dot == null || item.badge > 0) return button;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        button,
-        Positioned(
-          right: 9,
-          top: 9,
-          child: IgnorePointer(child: _Dot(color: item.dot!)),
-        ),
-      ],
-    );
-  }
-}
-
-class _Dot extends StatelessWidget {
-  final Color color;
-
-  const _Dot({required this.color});
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 9,
-        height: 9,
-        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-      );
 }
 
 /// El `IconButton` de la barra de siempre, con su número o su punto.
