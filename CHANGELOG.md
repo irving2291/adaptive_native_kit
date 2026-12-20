@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+- `GlassSelectMenu`: elegir un valor entre pocas opciones. En iOS 26+ es el
+  pop-up button del sistema (`CNPopUpButton`: `UIButton` con `UIMenu` y
+  `changesSelectionAsPrimaryAction`): el valor con ⌃⌄ en el acento abre un
+  menú de vidrio anclado al botón, con ícono por opción, ✓ en la elegida y
+  secciones con título. En el respaldo, el menú desplegable de Material 3
+  (`MenuAnchor`) con ✓. Con ejemplo en la app del paquete.
+
 ## 0.4.0
 
 - Las hojas con el vidrio de iOS 26: `showGlassSheet` flota con 8 pt de

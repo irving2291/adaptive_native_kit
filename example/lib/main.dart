@@ -163,6 +163,7 @@ class _PiecesState extends State<_Pieces> {
   final _search = TextEditingController();
   final _text = TextEditingController();
   final _layer = ValueNotifier<double>(0);
+  String _theme = 'light';
 
   @override
   void dispose() {
@@ -199,7 +200,7 @@ class _PiecesState extends State<_Pieces> {
               ]),
             ),
             padding: EdgeInsets.only(bottom: bottom + 16),
-            itemCount: 5,
+            itemCount: 6,
             itemBuilder: (context, i) => switch (i) {
               3 => ListTile(
                   title: const Text('Pantalla de detalle'),
@@ -258,6 +259,34 @@ class _PiecesState extends State<_Pieces> {
                     tooltip: 'Bajar',
                     badge: 2,
                     onPressed: () => toast('Bajar'),
+                  ),
+                ),
+              4 => ListTile(
+                  title: const Text('Tema'),
+                  trailing: GlassSelectMenu<String>.options(
+                    value: _theme,
+                    semanticLabel: 'Tema',
+                    options: const [
+                      GlassSelectOption(
+                        value: 'system',
+                        label: 'Automática',
+                        sfSymbol: 'circle.lefthalf.filled',
+                        icon: Icons.brightness_auto,
+                      ),
+                      GlassSelectOption(
+                        value: 'light',
+                        label: 'Clara',
+                        sfSymbol: 'sun.max',
+                        icon: Icons.light_mode,
+                      ),
+                      GlassSelectOption(
+                        value: 'dark',
+                        label: 'Oscura',
+                        sfSymbol: 'moon',
+                        icon: Icons.dark_mode,
+                      ),
+                    ],
+                    onChanged: (v) => setState(() => _theme = v),
                   ),
                 ),
               _ => const ListTile(
