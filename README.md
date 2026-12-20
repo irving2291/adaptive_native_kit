@@ -59,6 +59,14 @@ MaterialApp(
 );
 ```
 
+También se puede poner como extensión del tema, y así lo reciben todas las
+rutas y las pruebas que usan el tema de la app (un `LiquidGlassTheme` encima
+gana):
+
+```dart
+ThemeData(extensions: const [LiquidGlassThemeData(accentColor: Color(0xFF5B5BD6))])
+```
+
 La app de ejemplo (`example/`) muestra todas las piezas.
 
 ### Botones unidos con un menú con secciones dentro

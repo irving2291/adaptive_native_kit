@@ -5,7 +5,7 @@
 Primera versión, a partir de los componentes de vidrio de una app en
 producción, sin nada propio de esa app.
 
-- `LiquidGlassTheme` / `LiquidGlassThemeData`: color de acento, globos,
+- `LiquidGlassTheme` / `LiquidGlassThemeData` (también como `ThemeExtension`): color de acento, globos,
   colores de los respaldos y ancho de tableta; respaldos propios con
   `iconButtonFallbackBuilder` y `searchFieldFallbackBuilder`.
 - Tab bar flotante que se recoge, barra lateral, botones de vidrio (sueltos,

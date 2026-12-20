@@ -62,8 +62,13 @@ class GlassSearchFieldFallback {
 /// values tint the prominent buttons, the badges and the native menu icons,
 /// and paint the fallback widgets used before iOS 26 and on Android. Every
 /// value is optional: a null one comes from the app's [ColorScheme].
+///
+/// Give it to the widgets either as a [ThemeData] extension
+/// (`ThemeData(extensions: [LiquidGlassThemeData(...)])`, so every route and
+/// test that uses the app's theme gets it) or with a [LiquidGlassTheme]
+/// widget, which wins over the extension.
 @immutable
-class LiquidGlassThemeData {
+class LiquidGlassThemeData extends ThemeExtension<LiquidGlassThemeData> {
   /// The tint of prominent glass (the screen's main action) and of the
   /// selected tab in the fallback bar.
   final Color? accentColor;
@@ -139,6 +144,7 @@ class LiquidGlassThemeData {
     this.searchFieldFallbackBuilder,
   });
 
+  @override
   LiquidGlassThemeData copyWith({
     Color? accentColor,
     Color? accentInkColor,
@@ -181,6 +187,37 @@ class LiquidGlassThemeData {
         searchFieldFallbackBuilder:
             searchFieldFallbackBuilder ?? this.searchFieldFallbackBuilder,
       );
+
+  @override
+  LiquidGlassThemeData lerp(
+    covariant ThemeExtension<LiquidGlassThemeData>? other,
+    double t,
+  ) {
+    if (other is! LiquidGlassThemeData) return this;
+    Color? c(Color? a, Color? b) => Color.lerp(a, b, t);
+    final near = t < 0.5 ? this : other;
+    return LiquidGlassThemeData(
+      accentColor: c(accentColor, other.accentColor),
+      accentInkColor: c(accentInkColor, other.accentInkColor),
+      onAccentColor: c(onAccentColor, other.onAccentColor),
+      badgeColor: c(badgeColor, other.badgeColor),
+      destructiveColor: c(destructiveColor, other.destructiveColor),
+      foregroundColor: c(foregroundColor, other.foregroundColor),
+      secondaryForegroundColor:
+          c(secondaryForegroundColor, other.secondaryForegroundColor),
+      mutedForegroundColor: c(mutedForegroundColor, other.mutedForegroundColor),
+      barColor: c(barColor, other.barColor),
+      backgroundColor: c(backgroundColor, other.backgroundColor),
+      separatorColor: c(separatorColor, other.separatorColor),
+      selectedIndicatorColor:
+          c(selectedIndicatorColor, other.selectedIndicatorColor),
+      floatingButtonColor: c(floatingButtonColor, other.floatingButtonColor),
+      menuIconColor: c(menuIconColor, other.menuIconColor),
+      wideLayoutMinWidth: near.wideLayoutMinWidth,
+      iconButtonFallbackBuilder: near.iconButtonFallbackBuilder,
+      searchFieldFallbackBuilder: near.searchFieldFallbackBuilder,
+    );
+  }
 }
 
 /// The resolved colors: every value of [LiquidGlassThemeData] filled in from
@@ -222,8 +259,9 @@ class GlassColors {
 
 /// Provides [LiquidGlassThemeData] to the glass widgets below it.
 ///
-/// Put it above the app's pages (for instance in `MaterialApp.builder`).
-/// Without one, every widget uses the defaults from the [ColorScheme].
+/// Put it above the app's pages (for instance in `MaterialApp.builder`), or
+/// add the data to the [ThemeData] as an extension instead. Without either,
+/// every widget uses the defaults from the [ColorScheme].
 class LiquidGlassTheme extends InheritedWidget {
   final LiquidGlassThemeData data;
 
@@ -231,9 +269,11 @@ class LiquidGlassTheme extends InheritedWidget {
 
   static const _fallback = LiquidGlassThemeData();
 
-  /// The nearest theme data, or the defaults.
+  /// The nearest [LiquidGlassTheme], else the [ThemeData] extension, else
+  /// the defaults.
   static LiquidGlassThemeData of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LiquidGlassTheme>()?.data ??
+      Theme.of(context).extension<LiquidGlassThemeData>() ??
       _fallback;
 
   /// The resolved colors for [context].

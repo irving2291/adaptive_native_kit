@@ -73,6 +73,29 @@ void main() {
       expect(LiquidGlassTheme.isWide(ctx), isTrue);
     });
 
+    testWidgets('también como extensión del ThemeData, y el widget gana', (tester) async {
+      late BuildContext inner;
+      late BuildContext outer;
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(extensions: const [LiquidGlassThemeData(accentColor: _accent)]),
+        home: Builder(builder: (c) {
+          outer = c;
+          return LiquidGlassTheme(
+            data: const LiquidGlassThemeData(accentColor: Colors.green),
+            child: Builder(builder: (c2) {
+              inner = c2;
+              return const SizedBox();
+            }),
+          );
+        }),
+      ));
+      expect(outer.glassColors.accent, _accent);
+      expect(inner.glassColors.accent, Colors.green);
+      final mid = const LiquidGlassThemeData(accentColor: Colors.black)
+          .lerp(const LiquidGlassThemeData(accentColor: Colors.white), 0.5);
+      expect(mid.accentColor, Color.lerp(Colors.black, Colors.white, 0.5));
+    });
+
     testWidgets('los respaldos propios de la app se usan en lugar de los del paquete', (tester) async {
       final controller = TextEditingController();
       addTearDown(controller.dispose);
