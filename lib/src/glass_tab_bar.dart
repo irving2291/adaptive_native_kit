@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
 import 'glass_buttons.dart';
@@ -134,8 +136,14 @@ class GlassTabBar extends StatelessWidget {
             curve: Curves.easeOutCubic,
             child: IgnorePointer(
               ignoring: minimized,
+              // Sin la zona segura de abajo: el `UITabBar` ya la deja dentro
+              // de su propia altura (sus ~83 pt bajo la píldora son 49 de
+              // barra y 34 del indicador de inicio), como en un
+              // `UITabBarController`. Con las dos, la cápsula quedaba 34 pt
+              // más arriba que la del sistema.
               child: SafeArea(
                 top: false,
+                bottom: false,
                 child: CNTabBar(
                   items: _nativeItems(items),
                   currentIndex: currentIndex,
@@ -150,7 +158,9 @@ class GlassTabBar extends StatelessWidget {
           if (minimized)
             PositionedDirectional(
               start: 20,
-              bottom: MediaQuery.paddingOf(context).bottom + 8,
+              // A la altura de la cápsula de la barra: su borde de abajo
+              // queda donde termina la zona segura.
+              bottom: math.max(MediaQuery.paddingOf(context).bottom, 8),
               child: TweenAnimationBuilder<Offset>(
                 tween: Tween(begin: const Offset(0, 3), end: Offset.zero),
                 duration: duration,

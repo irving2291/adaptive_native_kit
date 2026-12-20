@@ -3,7 +3,7 @@ description: >-
   Liquid Glass components for Flutter. Native on iOS 26+ (tab bar, glass
   buttons and grouped buttons, menus with sections, sheets, large titles,
   floating composer), with Flutter fallbacks for earlier iOS and Android.
-version: 0.3.3
+version: 0.4.0
 publish_to: none
 repository: https://github.com/irving2291/liquid_glass_kit
 

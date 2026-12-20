@@ -28,7 +28,8 @@ SwiftUI: la **cápsula de botones unidos con menús con secciones** (ver abajo).
 | `GlassTopEdge` | `UIScrollEdgeEffect` `.soft` en vez del fondo de la barra | Fondo de barra de un color |
 | `GlassLargeTitleList` | Título grande de 34 pt que se va al subir; el pequeño (17 pt) entra cuando el grande se fue. Barra sin fondo. Alineación `auto` (izquierda, centro con botón a la izquierda) | — (no se usa: lista normal) |
 | `GlassSearchField` | Campo del sistema en cápsula (no es vidrio: va en el contenido) | El que dé `searchFieldFallbackBuilder`, o `CupertinoSearchTextField` |
-| `showGlassSheet` / `GlassSheetBar` / `GlassTextButton` | Hoja con agarradera: page sheet en iPhone, form sheet en iPad. «Listo» en cápsula del ancho de su texto | Hoja modal de Material 3 |
+| `showGlassSheet` / `GlassSheetBar` / `GlassTextButton` | Hoja con agarradera: page sheet en iPhone, form sheet en iPad, con las medidas de `UISheetPresentationController`. A media altura flota con margen y vidrio del sistema; a altura completa se pega a los bordes y es opaca. «Listo» en cápsula del ancho de su texto | Hoja modal de Material 3 |
+| `showGlassModalSheet` / `GlassSheetBackground` / `GlassSheetGrabber` | Hoja del alto de su contenido (detent `.custom`), flotante y de vidrio, con la agarradera del sistema; `GlassSheetBackground` es el fondo para hojas propias | Hoja modal de Material 3 con su agarradera |
 | `GlassSurface` | `glassEffect` de SwiftUI detrás de un control de Flutter (no toma toques) | La decoración que se le pase |
 | `GlassBottomPanel` | Tarjeta de vidrio flotante abajo, sin franja | Barra de un color con línea arriba |
 | `GlassComposerBar` | Barra de escribir flotante: «+», campo en cápsula y acción teñida, todo de vidrio | Cápsula y círculo del acento, sin franja |

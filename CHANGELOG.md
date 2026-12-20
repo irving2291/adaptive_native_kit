@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+
+- Las hojas con el vidrio de iOS 26: `showGlassSheet` flota con 8 pt de
+  margen y el vidrio del sistema a media altura, y a altura completa se pega a
+  los bordes y es opaca, como `UISheetPresentationController`. La hoja
+  flotante del iPad también es de vidrio.
+- `showGlassModalSheet`: la hoja del alto de su contenido, de vidrio en
+  iOS 26+ y la de Material 3 en el respaldo.
+- `GlassSheetBackground` y `GlassSheetGrabber`, públicos, para hojas
+  propias; `GlassSheetMetrics.floatingInset`, `fullFrom` y `expansionFor`.
+- `GlassTabBar`: la cápsula baja a la altura de la del sistema. El
+  `UITabBar` ya deja la zona segura de abajo dentro de su altura y la barra
+  la sumaba otra vez.
+
 ## 0.3.3
 
 - `GlassAppBar.extendsBody` y `GlassAppBar.contentTop`: en iOS 26+ el
