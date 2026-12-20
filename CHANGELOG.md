@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- `GlassAppBar.extendsBody` y `GlassAppBar.contentTop`: en iOS 26+ el
+  contenido de la pantalla pasa por detrás de la barra, como en las pestañas.
+
 ## 0.3.2
 
 - El menú de Material de `GlassMenuButton` corta las opciones largas con

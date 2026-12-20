@@ -192,4 +192,29 @@ void main() {
     }).length, 1, reason: 'solo el Material del Scaffold, sin franja propia');
     await _flush(tester);
   });
+
+  testWidgets('contentTop: zona segura más la barra en iOS 26+, 0 en el respaldo', (tester) async {
+    late double native;
+    late double fallback;
+    late bool extends_;
+    Widget probe(void Function(BuildContext) read) => MediaQuery(
+          data: const MediaQueryData(padding: EdgeInsets.only(top: 47)),
+          child: Builder(builder: (c) {
+            read(c);
+            return const SizedBox();
+          }),
+        );
+    await tester.pumpWidget(MaterialApp(home: probe((c) => fallback = GlassAppBar.contentTop(c))));
+    expect(fallback, 0);
+    GlassSupport.debugNativeOverride = true;
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(platform: TargetPlatform.iOS),
+      home: probe((c) {
+        native = GlassAppBar.contentTop(c);
+        extends_ = GlassAppBar.extendsBody(c);
+      }),
+    ));
+    expect(extends_, isTrue);
+    expect(native, 47 + kToolbarHeight);
+  });
 }

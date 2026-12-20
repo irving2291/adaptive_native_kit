@@ -73,6 +73,24 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.centerTitle,
   });
 
+  /// Si el contenido de la pantalla pasa por detrás de la barra: en iOS 26+
+  /// sí, como en las pestañas, y el efecto de borde lo difumina bajo los
+  /// botones. Va en `Scaffold.extendBodyBehindAppBar`.
+  static bool extendsBody(BuildContext context) => GlassSupport.isNative(context);
+
+  /// Lo que el contenido deja arriba para empezar debajo de la barra cuando
+  /// pasa por detrás: la zona segura de arriba más el alto de la barra (y
+  /// de su [bottom]). Es 0 cuando no pasa por detrás. Se pide con el
+  /// contexto de la pantalla (el de afuera del `Scaffold`) y se suma al
+  /// relleno de arriba de la lista. Una lista sin relleno propio ya lo toma
+  /// sola de `MediaQuery`.
+  static double contentTop(BuildContext context, {PreferredSizeWidget? bottom}) {
+    if (!extendsBody(context)) return 0;
+    return MediaQuery.paddingOf(context).top +
+        kToolbarHeight +
+        (bottom?.preferredSize.height ?? 0);
+  }
+
   @override
   Size get preferredSize =>
       Size.fromHeight(kToolbarHeight + (bottom?.preferredSize.height ?? 0));
