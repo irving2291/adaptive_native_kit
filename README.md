@@ -14,6 +14,8 @@ SwiftUI: la **cápsula de botones unidos con menús con secciones** (ver abajo).
 
 | Pieza | iOS 26+ (nativo) | Respaldo (iOS < 26, Android) |
 |---|---|---|
+| `GlassAppBar` | La barra de arriba sin fondo: volver de vidrio (cerrar si la pantalla es un diálogo), título y subtítulo centrados, acciones (`items`) juntas en una cápsula con menú nativo si llevan `sections`, `UIScrollEdgeEffect` `.soft` detrás | El `AppBar` de siempre, con `backgroundColor` e `IconButton` |
+| `GlassActionBar` | Barra de acciones de abajo sin franja: estado corto a la izquierda y botones de vidrio, el principal (`prominent`) teñido a la derecha | `fallback` (la barra de la app) o una barra con botones de Material |
 | `GlassTabBar` | `UITabBar` flotante, píldora de vidrio, globo, `UIScrollEdgeEffect` `.soft` debajo; se recoge al bajar (`minimized`) | `NavigationBar` de Material 3 |
 | `GlassSidebar` | Barra lateral de vidrio (tableta) | `NavigationRail` |
 | `GlassBarButton` | `UIButton` `.glass()` de 44 pt; `prominent` → `.prominentGlass()` del acento | `IconButton` con globo |

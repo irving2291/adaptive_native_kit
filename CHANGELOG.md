@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- `GlassAppBar`: la barra de arriba de una pantalla en lugar del `AppBar` de
+  Material. En iOS 26+ no tiene fondo, lleva volver de vidrio, título y
+  subtítulo centrados, las acciones juntas en una cápsula y el efecto de
+  borde `.soft` detrás.
+- `GlassActionBar`: la barra de acciones de abajo (guardar, publicar). En
+  iOS 26+ son cápsulas de vidrio sin franja, con la acción principal teñida.
+- Solo Dart: el código nativo no cambia.
+
 ## 0.1.1
 
 - `GlassMenuGroup`: los botones llevan globo con su color o punto, como en

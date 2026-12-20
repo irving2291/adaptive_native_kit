@@ -199,8 +199,18 @@ class _PiecesState extends State<_Pieces> {
               ]),
             ),
             padding: EdgeInsets.only(bottom: bottom + 16),
-            itemCount: 4,
+            itemCount: 5,
             itemBuilder: (context, i) => switch (i) {
+              3 => ListTile(
+                  title: const Text('Pantalla de detalle'),
+                  subtitle: const Text('GlassAppBar y GlassActionBar'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => _Detail(onToast: toast),
+                    ),
+                  ),
+                ),
               0 => ListTile(
                   title: const Text('Hoja (page sheet / form sheet)'),
                   trailing: const Icon(Icons.chevron_right),
@@ -287,6 +297,71 @@ class _PiecesState extends State<_Pieces> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Una pantalla de detalle: barra de arriba sin fondo con las acciones
+/// juntas y un menú «…», y barra de acciones de abajo sin franja.
+class _Detail extends StatelessWidget {
+  final ValueChanged<String> onToast;
+
+  const _Detail({required this.onToast});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: GlassAppBar(
+        title: const Text('Atención al cliente'),
+        subtitle: 'Publicado · v6',
+        items: [
+          GlassBarItem(
+            icon: Icons.science_outlined,
+            sfSymbol: 'flask',
+            tooltip: 'Probar',
+            onPressed: () => onToast('Probar'),
+          ),
+          GlassBarItem(
+            icon: Icons.more_horiz,
+            sfSymbol: 'ellipsis',
+            tooltip: 'Más',
+            onPressed: null,
+            sections: const [
+              GlassMenuSection(items: [
+                GlassMenuItem(
+                  value: 'duplicate',
+                  label: 'Duplicar',
+                  sfSymbol: 'plus.square.on.square',
+                  icon: Icons.copy,
+                ),
+                GlassMenuItem(
+                  value: 'delete',
+                  label: 'Borrar',
+                  sfSymbol: 'trash',
+                  icon: Icons.delete_outline,
+                  destructive: true,
+                ),
+              ]),
+            ],
+            onSectionSelected: onToast,
+          ),
+        ],
+      ),
+      body: ListView.builder(
+        itemCount: 30,
+        itemBuilder: (_, i) => ListTile(title: Text('Campo ${i + 1}')),
+      ),
+      bottomNavigationBar: GlassActionBar(
+        status: const Text('Guardado'),
+        actions: [
+          GlassActionBarButton(label: 'Guardar', onPressed: () => onToast('Guardar')),
+          GlassActionBarButton(
+            label: 'Publicar',
+            prominent: true,
+            onPressed: () => onToast('Publicar'),
+          ),
+        ],
+      ),
     );
   }
 }

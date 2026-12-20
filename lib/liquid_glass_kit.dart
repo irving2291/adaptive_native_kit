@@ -5,6 +5,7 @@
 /// See README.md.
 library;
 
+export 'src/glass_app_bar.dart';
 export 'src/glass_bar_group.dart';
 export 'src/glass_buttons.dart';
 export 'src/glass_composer_bar.dart';
