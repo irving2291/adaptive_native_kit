@@ -157,13 +157,17 @@ class GlassMenuButton extends StatelessWidget {
                           ? colors.destructive
                           : colors.secondaryForeground),
                   const SizedBox(width: 12),
-                  Text(
-                    i.label,
-                    style: TextStyle(
-                      color: i.destructive
-                          ? colors.destructive
-                          : colors.foreground,
-                      fontSize: 15,
+                  Flexible(
+                    child: Text(
+                      i.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: i.destructive
+                            ? colors.destructive
+                            : colors.foreground,
+                        fontSize: 15,
+                      ),
                     ),
                   ),
                 ],

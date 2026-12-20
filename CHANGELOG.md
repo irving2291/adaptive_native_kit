@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- El menú de Material de `GlassMenuButton` corta las opciones largas con
+  «…» en vez de desbordarse.
+
 ## 0.3.1
 
 - `GlassAppBar(centerTitle: false)` deja el título a la izquierda también en
