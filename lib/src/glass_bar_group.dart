@@ -1,5 +1,4 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'glass_buttons.dart';
 import 'glass_menu.dart';
@@ -48,8 +47,8 @@ class GlassBarItem {
 
   /// Con opciones, tocar el botón abre un menú anclado a él en vez de
   /// llamar a [onPressed]: en iOS 26+ el `UIMenu` del sistema, que crece
-  /// desde el botón en vidrio (HIG, Pull-down buttons); antes de iOS 26 la
-  /// hoja de acciones, y en Android el menú de Material. [onSelected]
+  /// desde el botón en vidrio (HIG, Pull-down buttons); antes de iOS 26 y
+  /// en Android, el menú desplegable de Material. [onSelected]
   /// recibe el índice de la opción elegida.
   final List<GlassMenuAction>? menu;
   final ValueChanged<int>? onSelected;
@@ -130,7 +129,7 @@ class _FallbackBarButton extends StatelessWidget {
     final colors = context.glassColors;
     final icon = Icon(item.icon, color: colors.secondaryForeground);
     if (item.hasSections) {
-      // El respaldo de GlassMenuButton: hoja de acciones o menú de Material.
+      // El respaldo de GlassMenuButton: el menú desplegable de Material.
       return GlassMenuButton(
         key: item.key,
         icon: item.icon,
@@ -159,8 +158,8 @@ class _FallbackBarButton extends StatelessWidget {
   }
 }
 
-/// El botón con menú del respaldo: la hoja de acciones en iOS anterior a 26
-/// y el menú desplegable en Android, cada uno como lo espera su sistema.
+/// El botón con menú del respaldo (iOS anterior a 26 y Android): el menú
+/// desplegable de Material anclado al botón, como el de [GlassMenuButton].
 class _FallbackMenuButton extends StatelessWidget {
   final GlassBarItem item;
   final Widget icon;
@@ -171,33 +170,6 @@ class _FallbackMenuButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.glassColors;
     final menu = item.menu!;
-    if (Theme.of(context).platform == TargetPlatform.iOS) {
-      return IconButton(
-        key: item.key,
-        tooltip: item.tooltip,
-        icon: icon,
-        onPressed: () async {
-          final picked = await showCupertinoModalPopup<int>(
-            context: context,
-            builder: (ctx) => CupertinoActionSheet(
-              actions: [
-                for (var i = 0; i < menu.length; i++)
-                  CupertinoActionSheetAction(
-                    onPressed: () => Navigator.of(ctx).pop(i),
-                    child: Text(menu[i].label),
-                  ),
-              ],
-              cancelButton: CupertinoActionSheetAction(
-                isDefaultAction: true,
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
-              ),
-            ),
-          );
-          if (picked != null) item.onSelected?.call(picked);
-        },
-      );
-    }
     return PopupMenuButton<int>(
       key: item.key,
       tooltip: item.tooltip,

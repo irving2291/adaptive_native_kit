@@ -289,8 +289,37 @@ class _PiecesState extends State<_Pieces> {
                     onChanged: (v) => setState(() => _theme = v),
                   ),
                 ),
-              _ => const ListTile(
-                  title: Text('La barra de escribir flota abajo'),
+              _ => ListTile(
+                  title: const Text('La barra de escribir flota abajo'),
+                  subtitle: const Text('Adjuntar: menú sin vidrio propio'),
+                  trailing: GlassMenuButton.plain(
+                    icon: Icons.attach_file,
+                    sfSymbol: 'paperclip',
+                    tooltip: 'Adjuntar',
+                    sections: const [
+                      GlassMenuSection(items: [
+                        GlassMenuItem(
+                          value: 'Galería',
+                          label: 'Galería',
+                          sfSymbol: 'photo.on.rectangle',
+                          icon: Icons.photo_outlined,
+                        ),
+                        GlassMenuItem(
+                          value: 'Cámara',
+                          label: 'Cámara',
+                          sfSymbol: 'camera',
+                          icon: Icons.photo_camera_outlined,
+                        ),
+                        GlassMenuItem(
+                          value: 'Documento',
+                          label: 'Documento',
+                          sfSymbol: 'doc',
+                          icon: Icons.description_outlined,
+                        ),
+                      ]),
+                    ],
+                    onSelected: toast,
+                  ),
                 ),
             },
           ),

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.6.0
+
+- `GlassMenuButton.plain`: el mismo menú de acciones (pull-down) sobre un
+  ícono sin vidrio propio, para ir dentro de otra superficie, como el clip
+  de una barra de escribir. En iOS 26+ es un `UIButton` simple con el
+  `UIMenu` del sistema (`CNPopupMenuButton.icon` con estilo `.plain` y
+  `showsMenuAsPrimaryAction`): el menú de vidrio crece desde el ícono, con
+  el SF Symbol de cada opción, las opciones destructivas en rojo y las
+  secciones con título como submenús `.inline`. `size`, `iconSize`,
+  `foregroundColor` y `enabled`.
+- `GlassMenuButton(enabled: false)` también en el círculo de la barra.
+- El respaldo de los menús de acciones (`GlassMenuButton` y
+  `GlassBarItem.menu`) es el menú desplegable de Material anclado al botón
+  también en iOS anterior a 26, como el de `GlassSelectMenu`. Antes era la
+  hoja de acciones de Cupertino, que sale desde abajo y no se ancla al botón.
+- `GlassMenuButton.nativeEntries` y `GlassMenuButton.valueAtPath`, públicos,
+  para probar el menú nativo.
+
 ## 0.5.1
 
 - `GlassActionBar`: la barra es del alto de sus botones. El estado iba en un

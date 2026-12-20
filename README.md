@@ -22,8 +22,8 @@ SwiftUI: la **cápsula de botones unidos con menús con secciones** (ver abajo).
 | `GlassIconButton` | `UIButton` `.glass()` redondo | El que dé `iconButtonFallbackBuilder`, o un círculo tonal |
 | `GlassFloatingButton` | `UIButton` `.glass()` sobre el contenido | Círculo con sombra |
 | `GlassBarGroup` | Una sola cápsula de vidrio de 44 pt con los botones dentro (36 pt cada uno, 4 pt en las puntas), menús con secciones si hay | `IconButton` uno al lado del otro |
-| `GlassMenuGroup` | La vista propia (SwiftUI) de todos los botones de barra: **una sola capa** `Capsule()` con `.glassEffect(.regular.interactive())` detrás de los botones, SF Symbols de 17 pt peso regular escala media, y `Menu` con `Section` | Menú de Material / hoja de acciones |
-| `GlassMenuButton` | Círculo de vidrio de 44 pt con el menú del sistema, con secciones con título y separadores | Hoja de acciones (iOS) o menú de Material |
+| `GlassMenuGroup` | La vista propia (SwiftUI) de todos los botones de barra: **una sola capa** `Capsule()` con `.glassEffect(.regular.interactive())` detrás de los botones, SF Symbols de 17 pt peso regular escala media, y `Menu` con `Section` | Menú desplegable de Material |
+| `GlassMenuButton` | Menú de acciones (pull-down): círculo de vidrio de 44 pt con el `UIMenu` del sistema, con SF Symbol por opción, secciones con título y separadores. `GlassMenuButton.plain`: solo el ícono, sin vidrio propio, para ir dentro de otra superficie (el clip de una barra de escribir) | Menú desplegable de Material anclado al botón |
 | `GlassBackButton` | Botón redondo de vidrio con `chevron.backward` | Flecha de cada sistema |
 | `GlassTopEdge` | `UIScrollEdgeEffect` `.soft` en vez del fondo de la barra | Fondo de barra de un color |
 | `GlassLargeTitleList` | Título grande de 34 pt que se va al subir; el pequeño (17 pt) entra cuando el grande se fue. Barra sin fondo. Alineación `auto` (izquierda, centro con botón a la izquierda) | — (no se usa: lista normal) |
