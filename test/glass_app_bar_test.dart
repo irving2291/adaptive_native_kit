@@ -193,6 +193,62 @@ void main() {
     await _flush(tester);
   });
 
+
+  // Un bug real (Hermes 1.3.1+35 a +40): el estado iba en un `Align`, que
+  // dentro de `bottomNavigationBar` (alto suelto hasta toda la pantalla) se
+  // estiraba a la pantalla entera. La barra se comía el cuerpo, que quedaba
+  // vacío, y los botones flotaban a media pantalla.
+  Future<void> expectBarAtBottom(WidgetTester tester, {required bool native, Widget? status}) async {
+    GlassSupport.debugNativeOverride = native;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(platform: TargetPlatform.iOS),
+      home: Scaffold(
+        body: const SizedBox.expand(key: Key('cuerpo')),
+        bottomNavigationBar: GlassActionBar(
+          key: const Key('barra'),
+          status: status,
+          actions: [
+            GlassActionBarButton(label: 'Guardar', onPressed: () {}),
+            GlassActionBarButton(label: 'Publicar', prominent: true, onPressed: () {}),
+          ],
+        ),
+      ),
+    ));
+    final body = tester.getRect(find.byKey(const Key('cuerpo')));
+    final bar = tester.getRect(find.byKey(const Key('barra')));
+    expect(bar.bottom, 844, reason: 'la barra va pegada abajo');
+    expect(bar.height, lessThan(100), reason: 'la barra es del alto de sus botones');
+    expect(body.height, greaterThan(700), reason: 'el cuerpo no queda vacío');
+    expect(body.bottom, bar.top);
+    final button = tester.getRect(find.byType(native ? GlassTextButton : FilledButton).last);
+    expect(button.top, greaterThan(bar.top));
+    expect(button.bottom, lessThanOrEqualTo(844));
+    await _flush(tester);
+  }
+
+  testWidgets('GlassActionBar nativo con estado: abajo y del alto de los botones', (tester) async {
+    await expectBarAtBottom(tester, native: true, status: const Text('Guardado'));
+  });
+
+  testWidgets('GlassActionBar nativo con un Align de estado: abajo igual', (tester) async {
+    await expectBarAtBottom(
+      tester,
+      native: true,
+      status: const Align(alignment: AlignmentDirectional.centerStart, child: Text('…')),
+    );
+  });
+
+  testWidgets('GlassActionBar respaldo con un Align de estado: abajo igual', (tester) async {
+    await expectBarAtBottom(
+      tester,
+      native: false,
+      status: const Align(alignment: AlignmentDirectional.centerStart, child: Text('…')),
+    );
+  });
+
   testWidgets('contentTop: zona segura más la barra en iOS 26+, 0 en el respaldo', (tester) async {
     late double native;
     late double fallback;

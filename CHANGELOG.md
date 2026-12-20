@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1
+
+- `GlassActionBar`: la barra es del alto de sus botones. El estado iba en un
+  `Align`, que dentro de `Scaffold.bottomNavigationBar` (alto suelto hasta
+  toda la pantalla) se estiraba a la pantalla entera: la barra se comía el
+  cuerpo, que quedaba vacío, y los botones flotaban a media pantalla. Pasaba
+  con cualquier `status` en iOS 26+, y en el respaldo con un `status` que
+  trajera su propio `Align`.
+
 ## 0.5.0
 
 - `GlassSelectMenu`: elegir un valor entre pocas opciones. En iOS 26+ es el

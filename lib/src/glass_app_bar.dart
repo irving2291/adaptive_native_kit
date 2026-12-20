@@ -267,25 +267,33 @@ class GlassActionBar extends StatelessWidget {
     if (!GlassSupport.isNative(context)) {
       return fallback ?? _MaterialActionBar(status: status, actions: actions);
     }
+    // Del alto de los botones, nunca más: `bottomNavigationBar` recibe un
+    // alto suelto hasta toda la pantalla, y un `Align` (el del estado, o uno
+    // que traiga el propio [status]) se estira a todo lo que le dejan. Sin
+    // este límite la barra ocupaba la pantalla entera, el cuerpo quedaba con
+    // alto 0 (vacío) y los botones flotaban a media pantalla.
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 8, 16, (safe > 0 ? safe : 8) + 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: status == null
-                ? const SizedBox.shrink()
-                : Align(alignment: AlignmentDirectional.centerStart, child: status),
-          ),
-          for (final a in actions) ...[
-            const SizedBox(width: 8),
-            GlassTextButton(
-              key: a.key,
-              label: a.label,
-              onPressed: a.onPressed,
-              prominent: a.prominent,
+      child: SizedBox(
+        height: kGlassButtonSize,
+        child: Row(
+          children: [
+            Expanded(
+              child: status == null
+                  ? const SizedBox.shrink()
+                  : Align(alignment: AlignmentDirectional.centerStart, child: status),
             ),
+            for (final a in actions) ...[
+              const SizedBox(width: 8),
+              GlassTextButton(
+                key: a.key,
+                label: a.label,
+                onPressed: a.onPressed,
+                prominent: a.prominent,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -309,17 +317,21 @@ class _MaterialActionBar extends StatelessWidget {
             border: Border(top: BorderSide(color: colors.separator, width: 0.5)),
           ),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: Row(
-            children: [
-              Expanded(child: status ?? const SizedBox.shrink()),
-              for (final a in actions) ...[
-                const SizedBox(width: 8),
-                if (a.prominent)
-                  FilledButton(key: a.key, onPressed: a.onPressed, child: Text(a.label))
-                else
-                  OutlinedButton(key: a.key, onPressed: a.onPressed, child: Text(a.label)),
+          // Del alto de los botones: un [status] con `Align` se estiraría a
+          // toda la pantalla (ver [GlassActionBar.build]).
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(child: status ?? const SizedBox.shrink()),
+                for (final a in actions) ...[
+                  const SizedBox(width: 8),
+                  if (a.prominent)
+                    FilledButton(key: a.key, onPressed: a.onPressed, child: Text(a.label))
+                  else
+                    OutlinedButton(key: a.key, onPressed: a.onPressed, child: Text(a.label)),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
