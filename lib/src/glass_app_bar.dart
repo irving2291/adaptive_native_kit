@@ -77,7 +77,8 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Si el contenido de la pantalla pasa por detrás de la barra: en iOS 26+
   /// sí, como en las pestañas, y el efecto de borde lo difumina bajo los
   /// botones. Va en `Scaffold.extendBodyBehindAppBar`.
-  static bool extendsBody(BuildContext context) => GlassSupport.isNative(context);
+  static bool extendsBody(BuildContext context) =>
+      GlassSupport.isNative(context);
 
   /// Lo que el contenido deja arriba para empezar debajo de la barra cuando
   /// pasa por detrás: la zona segura de arriba más el alto de la barra (y
@@ -85,7 +86,10 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// contexto de la pantalla (el de afuera del `Scaffold`) y se suma al
   /// relleno de arriba de la lista. Una lista sin relleno propio ya lo toma
   /// sola de `MediaQuery`.
-  static double contentTop(BuildContext context, {PreferredSizeWidget? bottom}) {
+  static double contentTop(
+    BuildContext context, {
+    PreferredSizeWidget? bottom,
+  }) {
     if (!extendsBody(context)) return 0;
     return MediaQuery.paddingOf(context).top +
         kToolbarHeight +
@@ -161,7 +165,10 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
         fontWeight: FontWeight.w600,
       ),
       actions: [
-        for (final a in actions) ...[a, SizedBox(width: GlassBarButton.gap(context))],
+        for (final a in actions) ...[
+          a,
+          SizedBox(width: GlassBarButton.gap(context)),
+        ],
         ?group,
         SizedBox(width: GlassBarButton.trailing(context)),
       ],
@@ -176,8 +183,9 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     final center = centerTitle ?? native;
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment:
-          center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment: center
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
         DefaultTextStyle.merge(
           maxLines: 1,
@@ -312,7 +320,10 @@ class GlassActionBar extends StatelessWidget {
             Expanded(
               child: status == null
                   ? const SizedBox.shrink()
-                  : Align(alignment: AlignmentDirectional.centerStart, child: status),
+                  : Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: status,
+                    ),
             ),
             for (final a in actions) ...[
               const SizedBox(width: 8),
@@ -345,7 +356,9 @@ class _MaterialActionBar extends StatelessWidget {
         top: false,
         child: Container(
           decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: colors.separator, width: 0.5)),
+            border: Border(
+              top: BorderSide(color: colors.separator, width: 0.5),
+            ),
           ),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           // Del alto de los botones: un [status] con `Align` se estiraría a
@@ -357,9 +370,17 @@ class _MaterialActionBar extends StatelessWidget {
                 for (final a in actions) ...[
                   const SizedBox(width: 8),
                   if (a.prominent)
-                    FilledButton(key: a.key, onPressed: a.onPressed, child: Text(a.label))
+                    FilledButton(
+                      key: a.key,
+                      onPressed: a.onPressed,
+                      child: Text(a.label),
+                    )
                   else
-                    OutlinedButton(key: a.key, onPressed: a.onPressed, child: Text(a.label)),
+                    OutlinedButton(
+                      key: a.key,
+                      onPressed: a.onPressed,
+                      child: Text(a.label),
+                    ),
                 ],
               ],
             ),

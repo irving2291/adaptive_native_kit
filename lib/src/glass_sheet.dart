@@ -51,25 +51,27 @@ class GlassTextButton extends StatelessWidget {
         textScaler: MediaQuery.textScalerOf(context),
       )..layout();
       final width = (text.width + 32).ceilToDouble().clamp(
-            kGlassButtonSize,
-            double.infinity,
-          );
+        kGlassButtonSize,
+        double.infinity,
+      );
       text.dispose();
       return SizedBox(
         width: width,
         height: kGlassButtonSize,
         child: CNButton(
-        label: label,
-        onPressed: onPressed,
-        enabled: onPressed != null,
-        semanticLabel: label,
-        tint: prominent ? colors.accent : null,
-        config: CNButtonConfig(
-          style: prominent ? CNButtonStyle.prominentGlass : CNButtonStyle.glass,
-          width: width,
-          minHeight: kGlassButtonSize,
+          label: label,
+          onPressed: onPressed,
+          enabled: onPressed != null,
+          semanticLabel: label,
+          tint: prominent ? colors.accent : null,
+          config: CNButtonConfig(
+            style: prominent
+                ? CNButtonStyle.prominentGlass
+                : CNButtonStyle.glass,
+            width: width,
+            minHeight: kGlassButtonSize,
+          ),
         ),
-      ),
       );
     }
     if (Theme.of(context).platform == TargetPlatform.iOS) {
@@ -161,7 +163,7 @@ Future<T?> showGlassSheet<T>({
   required String title,
   required String doneLabel,
   required Widget Function(BuildContext context, ScrollController controller)
-      builder,
+  builder,
   Widget? trailing,
 }) {
   final platform = Theme.of(context).platform;
@@ -182,11 +184,15 @@ Future<T?> showGlassSheet<T>({
         builder: builder,
       ),
       transitionBuilder: (ctx, anim, _, child) {
-        final curved =
-            CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+        final curved = CurvedAnimation(
+          parent: anim,
+          curve: Curves.easeOutCubic,
+        );
         return SlideTransition(
-          position: Tween(begin: const Offset(0, 1), end: Offset.zero)
-              .animate(curved),
+          position: Tween(
+            begin: const Offset(0, 1),
+            end: Offset.zero,
+          ).animate(curved),
           child: child,
         );
       },
@@ -334,8 +340,9 @@ class GlassSheetBackground extends StatelessWidget {
         color: opaque,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(fallbackRadius)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(fallbackRadius),
+          ),
         ),
         child: child,
       );
@@ -444,7 +451,8 @@ class GlassSheetBar extends StatelessWidget {
       height: GlassSheetMetrics.barHeight,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-            horizontal: GlassSheetMetrics.barSide),
+          horizontal: GlassSheetMetrics.barSide,
+        ),
         child: NavigationToolbar(
           centerMiddle: true,
           middleSpacing: 8,
@@ -494,8 +502,9 @@ class GlassSheetGrabber extends StatelessWidget {
         height: GlassSheetMetrics.grabber.height,
         decoration: BoxDecoration(
           // El gris de la agarradera del sistema (tertiaryLabel).
-          color: (dark ? Colors.white : const Color(0xFF3C3C43))
-              .withValues(alpha: dark ? 0.3 : 0.3),
+          color: (dark ? Colors.white : const Color(0xFF3C3C43)).withValues(
+            alpha: dark ? 0.3 : 0.3,
+          ),
           borderRadius: BorderRadius.circular(2.5),
         ),
       ),
@@ -573,8 +582,10 @@ class _FormSheetState extends State<_FormSheet> {
     return Center(
       child: SizedBox(
         width: GlassSheetMetrics.formSheet.width,
-        height: (size.height - padding.vertical - 40)
-            .clamp(0.0, GlassSheetMetrics.formSheet.height),
+        height: (size.height - padding.vertical - 40).clamp(
+          0.0,
+          GlassSheetMetrics.formSheet.height,
+        ),
         child: Material(
           type: MaterialType.transparency,
           child: _FormSheetBackground(
@@ -606,7 +617,8 @@ class _FormSheetBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const radius = BorderRadius.all(
-        Radius.circular(GlassSheetMetrics.cornerRadius));
+      Radius.circular(GlassSheetMetrics.cornerRadius),
+    );
     if (!GlassSupport.isNative(context)) {
       return ClipRRect(
         borderRadius: radius,

@@ -15,17 +15,24 @@ class GlassMenuAction {
   final String sfSymbol;
   final IconData icon;
 
+  /// En Android (Material 3), en vez de [icon]: un Material Symbol.
+  final IconData? materialIcon;
+
   const GlassMenuAction({
     required this.label,
     required this.sfSymbol,
     required this.icon,
+    this.materialIcon,
   });
 }
 
 /// Un botón de [GlassBarGroup].
 class GlassBarItem {
-  /// El ícono del respaldo (Android, iOS anterior a 26).
+  /// El ícono del respaldo (iOS anterior a 26, y Android sin [materialIcon]).
   final IconData icon;
+
+  /// En Android (Material 3), en vez de [icon]: un Material Symbol.
+  final IconData? materialIcon;
 
   /// El SF Symbol del botón nativo.
   final String sfSymbol;
@@ -70,6 +77,7 @@ class GlassBarItem {
     required this.sfSymbol,
     required this.tooltip,
     required this.onPressed,
+    this.materialIcon,
     this.badge = 0,
     this.badgeColor,
     this.badgeTextColor,
@@ -80,8 +88,10 @@ class GlassBarItem {
     this.sections,
     this.onSectionSelected,
     this.prominent = false,
-  }) : assert(menu == null || sections == null,
-            'Un botón lleva menu o sections, no los dos.');
+  }) : assert(
+         menu == null || sections == null,
+         'Un botón lleva menu o sections, no los dos.',
+       );
 
   bool get hasMenu => menu != null && menu!.isNotEmpty;
 
@@ -134,17 +144,42 @@ class _FallbackBarButton extends StatelessWidget {
       return GlassMenuButton(
         key: item.key,
         icon: item.icon,
+        materialIcon: item.materialIcon,
         sfSymbol: item.sfSymbol,
         tooltip: item.tooltip,
         sections: item.sections!,
         onSelected: (v) => item.onSectionSelected?.call(v),
       );
     }
+    final material = GlassSupport.usesMaterial(context);
+    if (item.hasMenu && material) {
+      final menu = item.menu!;
+      return M3MenuButton<int>(
+        key: item.key,
+        icon: item.materialIcon ?? item.icon,
+        tooltip: item.tooltip,
+        badge: item.badge,
+        iconColor: colors.secondaryForeground,
+        sections: [
+          M3MenuSection(
+            items: [
+              for (var i = 0; i < menu.length; i++)
+                M3MenuItem(
+                  value: i,
+                  label: menu[i].label,
+                  icon: menu[i].materialIcon ?? menu[i].icon,
+                ),
+            ],
+          ),
+        ],
+        onSelected: (i) => item.onSelected?.call(i),
+      );
+    }
     if (item.hasMenu) return _FallbackMenuButton(item: item, icon: icon);
-    if (GlassSupport.usesMaterial(context)) {
+    if (material) {
       return M3IconButton(
         key: item.key,
-        icon: item.icon,
+        icon: item.materialIcon ?? item.icon,
         tooltip: item.tooltip,
         onPressed: item.onPressed,
         badge: item.badge,
@@ -166,8 +201,8 @@ class _FallbackBarButton extends StatelessWidget {
               child: icon,
             )
           : item.dot != null
-              ? Badge(smallSize: 9, backgroundColor: item.dot, child: icon)
-              : icon,
+          ? Badge(smallSize: 9, backgroundColor: item.dot, child: icon)
+          : icon,
     );
   }
 }
@@ -197,8 +232,10 @@ class _FallbackMenuButton extends StatelessWidget {
               children: [
                 Icon(menu[i].icon, size: 18, color: colors.secondaryForeground),
                 const SizedBox(width: 12),
-                Text(menu[i].label,
-                    style: TextStyle(color: colors.foreground, fontSize: 15)),
+                Text(
+                  menu[i].label,
+                  style: TextStyle(color: colors.foreground, fontSize: 15),
+                ),
               ],
             ),
           ),
@@ -241,8 +278,10 @@ class GlassBackButton extends StatelessWidget {
       );
     }
     return IconButton(
-      icon: Icon(fallbackIcon,
-          color: fallbackColor ?? context.glassColors.foreground),
+      icon: Icon(
+        fallbackIcon,
+        color: fallbackColor ?? context.glassColors.foreground,
+      ),
       tooltip: tooltip,
       onPressed: action,
     );

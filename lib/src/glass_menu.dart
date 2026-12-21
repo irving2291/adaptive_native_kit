@@ -1,5 +1,7 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
+import 'package:material_expressive_kit/material_expressive_kit.dart'
+    show M3IconButtonStyle, M3MenuButton, M3MenuItem, M3MenuSection;
 import 'glass_bar_group.dart';
 import 'glass_buttons.dart';
 import 'glass_menu_group.dart';
@@ -16,6 +18,9 @@ class GlassMenuItem {
   final String sfSymbol;
   final IconData icon;
 
+  /// En Android (Material 3), en vez de [icon]: un Material Symbol.
+  final IconData? materialIcon;
+
   /// Borra o deshace algo: en rojo.
   final bool destructive;
 
@@ -24,6 +29,7 @@ class GlassMenuItem {
     required this.label,
     required this.sfSymbol,
     required this.icon,
+    this.materialIcon,
     this.destructive = false,
   });
 }
@@ -34,6 +40,25 @@ class GlassMenuSection {
   final List<GlassMenuItem> items;
 
   const GlassMenuSection({this.title, required this.items});
+
+  /// Las mismas secciones para un menú de Material 3 (Android).
+  static List<M3MenuSection<String>> toMaterial(
+    List<GlassMenuSection> sections,
+  ) => [
+    for (final s in sections)
+      M3MenuSection(
+        title: s.title,
+        items: [
+          for (final i in s.items)
+            M3MenuItem(
+              value: i.value,
+              label: i.label,
+              icon: i.materialIcon ?? i.icon,
+              destructive: i.destructive,
+            ),
+        ],
+      ),
+  ];
 }
 
 /// Un botón que abre un menú de acciones anclado a él: tocar una opción hace
@@ -53,8 +78,10 @@ class GlassMenuSection {
 ///   `UIButton` simple con `showsMenuAsPrimaryAction` (`CNPopupMenuButton`
 ///   con estilo `.plain`).
 ///
-/// Antes de iOS 26 y en Android, el menú desplegable de Material anclado al
-/// botón, con el ícono de cada opción y un separador entre secciones.
+/// En Android, el menú de Material 3 (`M3MenuButton`, un `MenuAnchor`):
+/// títulos de sección, íconos de 24 dp y filas de 48 dp. Antes de iOS 26, el
+/// menú desplegable de Material anclado al botón, con el ícono de cada
+/// opción y un separador entre secciones.
 ///
 /// https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons
 /// https://developer.apple.com/design/human-interface-guidelines/menus
@@ -62,6 +89,9 @@ class GlassMenuSection {
 /// https://developer.apple.com/documentation/uikit/uicontrol/showsmenuasprimaryaction
 class GlassMenuButton extends StatelessWidget {
   final IconData icon;
+
+  /// En Android (Material 3), en vez de [icon]: un Material Symbol.
+  final IconData? materialIcon;
   final String sfSymbol;
   final String tooltip;
   final List<GlassMenuSection> sections;
@@ -100,11 +130,12 @@ class GlassMenuButton extends StatelessWidget {
     required this.onSelected,
     this.iconColor,
     this.prominent = false,
+    this.materialIcon,
     this.enabled = true,
-  })  : plain = false,
-        foregroundColor = null,
-        size = kGlassButtonSize,
-        iconSize = 24;
+  }) : plain = false,
+       foregroundColor = null,
+       size = kGlassButtonSize,
+       iconSize = 24;
 
   /// Solo el ícono, sin vidrio propio, con el mismo menú: para un botón
   /// dentro de una superficie que ya es de vidrio (una barra de escribir).
@@ -117,14 +148,17 @@ class GlassMenuButton extends StatelessWidget {
     required this.onSelected,
     this.iconColor,
     this.foregroundColor,
+    this.materialIcon,
     this.size = kGlassButtonSize,
     this.iconSize = 21,
     this.enabled = true,
-  })  : plain = true,
-        prominent = false;
+  }) : plain = true,
+       prominent = false;
 
-  List<GlassMenuSection> get _sections =>
-      [for (final s in sections) if (s.items.isNotEmpty) s];
+  List<GlassMenuSection> get _sections => [
+    for (final s in sections)
+      if (s.items.isNotEmpty) s,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -135,36 +169,54 @@ class GlassMenuButton extends StatelessWidget {
           ? _nativePlain(context, sections)
           : _native(context, sections);
     }
+    if (GlassSupport.usesMaterial(context)) {
+      return M3MenuButton<String>(
+        icon: materialIcon ?? icon,
+        tooltip: tooltip,
+        sections: GlassMenuSection.toMaterial(sections),
+        onSelected: onSelected,
+        enabled: enabled,
+        iconColor: plain ? foregroundColor : null,
+        iconSize: plain ? 24 : null,
+        style: prominent
+            ? M3IconButtonStyle.filled
+            : M3IconButtonStyle.standard,
+      );
+    }
     return _materialFallback(context, sections);
   }
 
   Widget _native(BuildContext context, List<GlassMenuSection> sections) {
     // El mismo círculo de vidrio de 44 pt que los demás botones de la barra
     // (GlassMenuGroup), con el menú nativo con secciones.
-    return GlassMenuGroup(items: [
-      GlassBarItem(
-        icon: icon,
-        sfSymbol: sfSymbol,
-        tooltip: tooltip,
-        onPressed: null,
-        sections: enabled ? sections : const [],
-        onSectionSelected: onSelected,
-        prominent: prominent,
-      ),
-    ]);
+    return GlassMenuGroup(
+      items: [
+        GlassBarItem(
+          icon: icon,
+          sfSymbol: sfSymbol,
+          tooltip: tooltip,
+          onPressed: null,
+          sections: enabled ? sections : const [],
+          onSectionSelected: onSelected,
+          prominent: prominent,
+        ),
+      ],
+    );
   }
 
   /// Las entradas del `CNPopupMenuButton` de [GlassMenuButton.plain]: una
   /// sección sin título va suelta; si hay varias, cada una es un submenú
   /// `.inline` (su título en gris y una línea entre secciones).
-  static List<CNPopupMenuEntry> nativeEntries(
-      List<GlassMenuSection> sections) {
+  static List<CNPopupMenuEntry> nativeEntries(List<GlassMenuSection> sections) {
     CNPopupMenuItem item(GlassMenuItem i) => CNPopupMenuItem(
-          label: i.label,
-          icon: CNSymbol(i.sfSymbol),
-          isDestructive: i.destructive,
-        );
-    final visible = [for (final s in sections) if (s.items.isNotEmpty) s];
+      label: i.label,
+      icon: CNSymbol(i.sfSymbol),
+      isDestructive: i.destructive,
+    );
+    final visible = [
+      for (final s in sections)
+        if (s.items.isNotEmpty) s,
+    ];
     if (visible.length == 1 && visible.first.title == null) {
       return [for (final i in visible.first.items) item(i)];
     }
@@ -181,7 +233,10 @@ class GlassMenuButton extends StatelessWidget {
   /// El valor de la opción en el `path` de `onPathSelected`, con las
   /// entradas de [nativeEntries]. Nulo si no hay opción ahí.
   static String? valueAtPath(List<GlassMenuSection> sections, List<int> path) {
-    final visible = [for (final s in sections) if (s.items.isNotEmpty) s];
+    final visible = [
+      for (final s in sections)
+        if (s.items.isNotEmpty) s,
+    ];
     if (visible.isEmpty) return null;
     if (visible.length == 1 && visible.first.title == null) {
       final items = visible.first.items;
@@ -203,8 +258,11 @@ class GlassMenuButton extends StatelessWidget {
       return SizedBox.square(
         dimension: size,
         child: Center(
-          child: Icon(icon,
-              size: iconSize, color: color.withValues(alpha: 0.38)),
+          child: Icon(
+            icon,
+            size: iconSize,
+            color: color.withValues(alpha: 0.38),
+          ),
         ),
       );
     }
@@ -229,7 +287,9 @@ class GlassMenuButton extends StatelessWidget {
   }
 
   Widget _materialFallback(
-      BuildContext context, List<GlassMenuSection> sections) {
+    BuildContext context,
+    List<GlassMenuSection> sections,
+  ) {
     final colors = context.glassColors;
     final buttonColor = plain
         ? (foregroundColor ?? colors.secondaryForeground)
@@ -248,11 +308,13 @@ class GlassMenuButton extends StatelessWidget {
               value: i.value,
               child: Row(
                 children: [
-                  Icon(i.icon,
-                      size: 18,
-                      color: i.destructive
-                          ? colors.destructive
-                          : (iconColor ?? colors.secondaryForeground)),
+                  Icon(
+                    i.icon,
+                    size: 18,
+                    color: i.destructive
+                        ? colors.destructive
+                        : (iconColor ?? colors.secondaryForeground),
+                  ),
                   const SizedBox(width: 12),
                   Flexible(
                     child: Text(

@@ -31,12 +31,13 @@ class GlassBarActions extends InheritedWidget {
 /// Arma una lista con título grande alrededor de las filas de una pantalla:
 /// la pantalla da sus filas (o lo que va en su lugar) y quien la contiene
 /// pone el título, los botones y el encabezado. Ver [GlassLargeTitleList].
-typedef GlassListFrame = Widget Function({
-  Widget? placeholder,
-  int itemCount,
-  IndexedWidgetBuilder? itemBuilder,
-  Future<void> Function()? onRefresh,
-});
+typedef GlassListFrame =
+    Widget Function({
+      Widget? placeholder,
+      int itemCount,
+      IndexedWidgetBuilder? itemBuilder,
+      Future<void> Function()? onRefresh,
+    });
 
 /// Dónde va el título pequeño de la barra compacta.
 enum GlassCompactTitleAlignment {
@@ -178,9 +179,9 @@ class _GlassLargeTitleListState extends State<GlassLargeTitleList> {
     final pixels = n.metrics.pixels;
     _scrolledUnder.value = pixels > 0;
     _compact.value = pixels >= GlassLargeTitleList.largeTitleHeight;
-    _largeOpacity.value = (1 -
-            pixels / (GlassLargeTitleList.largeTitleHeight * fadeFraction))
-        .clamp(0.0, 1.0);
+    _largeOpacity.value =
+        (1 - pixels / (GlassLargeTitleList.largeTitleHeight * fadeFraction))
+            .clamp(0.0, 1.0);
     return false;
   }
 
@@ -212,7 +213,9 @@ class _GlassLargeTitleListState extends State<GlassLargeTitleList> {
       GlassCompactTitleAlignment.center => true,
     };
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final fade = reduceMotion ? Duration.zero : const Duration(milliseconds: 150);
+    final fade = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 150);
 
     final builder = w.itemBuilder;
     final scroll = NotificationListener<ScrollNotification>(
@@ -233,7 +236,8 @@ class _GlassLargeTitleListState extends State<GlassLargeTitleList> {
               height: GlassLargeTitleList.largeTitleHeight,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: GlassLargeTitleList.sideMargin),
+                  horizontal: GlassLargeTitleList.sideMargin,
+                ),
                 child: Align(
                   alignment: AlignmentDirectional.bottomStart,
                   child: ValueListenableBuilder<double>(
@@ -241,20 +245,20 @@ class _GlassLargeTitleListState extends State<GlassLargeTitleList> {
                     builder: (context, opacity, child) =>
                         Opacity(opacity: opacity, child: child),
                     child: Semantics(
-                    header: true,
-                    child: Text(
-                      w.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: colors.foreground,
-                        fontSize: 34,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.4,
-                        height: 1.2,
+                      header: true,
+                      child: Text(
+                        w.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.foreground,
+                          fontSize: 34,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.4,
+                          height: 1.2,
+                        ),
                       ),
                     ),
-                  ),
                   ),
                 ),
               ),
@@ -295,7 +299,8 @@ class _GlassLargeTitleListState extends State<GlassLargeTitleList> {
             padding: EdgeInsets.only(top: top),
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                  horizontal: GlassLargeTitleList.sideMargin),
+                horizontal: GlassLargeTitleList.sideMargin,
+              ),
               child: NavigationToolbar(
                 centerMiddle: center,
                 middleSpacing: center ? 16 : 0,

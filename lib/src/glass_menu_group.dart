@@ -61,13 +61,15 @@ class GlassMenuGroup extends StatefulWidget {
           {
             'sfSymbol': item.sfSymbol,
             'label': item.tooltip,
-            'enabled': item.onPressed != null || item.hasSections || item.hasMenu,
+            'enabled':
+                item.onPressed != null || item.hasSections || item.hasMenu,
             if (item.prominent) 'tint': colors.accent.toARGB32(),
             if (item.prominent) 'iconColor': colors.onAccent.toARGB32(),
             'badge': item.badge,
             'badgeColor': (item.badgeColor ?? colors.badge).toARGB32(),
             'badgeTextColor': (item.badgeTextColor ?? Colors.white).toARGB32(),
-            if (item.dot != null && item.badge <= 0) 'dot': item.dot!.toARGB32(),
+            if (item.dot != null && item.badge <= 0)
+              'dot': item.dot!.toARGB32(),
             'sections': [
               // Un menú simple es una sección sin título; el valor es el índice.
               if (!item.hasSections && item.hasMenu)
@@ -149,7 +151,9 @@ class _GlassMenuGroupState extends State<GlassMenuGroup> {
     final params = GlassMenuGroup.creationParams(context, widget.items);
     // Los cambios (otro botón, otro menú, modo oscuro) van a la vista viva.
     final channel = _channel;
-    if (channel != null && _sent != null && !mapEquals(_deep(_sent), _deep(params))) {
+    if (channel != null &&
+        _sent != null &&
+        !mapEquals(_deep(_sent), _deep(params))) {
       channel.invokeMethod('update', params);
     }
     _sent = params;
@@ -169,6 +173,7 @@ class _GlassMenuGroupState extends State<GlassMenuGroup> {
   }
 
   /// Compara mapas anidados por su texto: alcanza para saber si cambió algo.
-  static Map<String, String> _deep(Map<String, Object?>? m) =>
-      {for (final e in (m ?? const {}).entries) e.key: '${e.value}'};
+  static Map<String, String> _deep(Map<String, Object?>? m) => {
+    for (final e in (m ?? const {}).entries) e.key: '${e.value}',
+  };
 }

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0
+
+- Menús en Android con Material 3 (`MenuAnchor` de `material_expressive_kit`):
+  `GlassMenuButton`, los menús de `GlassBarGroup` (con `menu` o con
+  `sections`) y `GlassSelectMenu`, con títulos de sección, íconos de 24 dp
+  y filas de 48 dp. iOS anterior a 26 sigue con el desplegable de siempre.
+- `materialIcon` (opcional) en `GlassTabItem` (más `selectedMaterialIcon`),
+  `GlassBarItem`, `GlassMenuAction`, `GlassMenuItem`, `GlassSelectOption`,
+  `GlassBarButton`, `GlassIconButton` y `GlassFloatingButton`: en Android va
+  en lugar de `icon`, para usar Material Symbols. Sin `selectedMaterialIcon`
+  la pestaña elegida lleva el mismo símbolo relleno (`Icon.fill`).
+
 ## 0.7.0
 
 - Android usa las piezas de Material 3 de `material_expressive_kit` 0.1.0

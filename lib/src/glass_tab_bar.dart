@@ -10,8 +10,15 @@ import 'glass_theme.dart';
 
 /// Una pestaña de [GlassTabBar] o [GlassSidebar].
 class GlassTabItem {
-  /// El ícono del respaldo (Android, iOS anterior a 26).
+  /// El ícono del respaldo (iOS anterior a 26, y Android sin
+  /// [materialIcon]).
   final IconData icon;
+
+  /// En Android (Material 3): el Material Symbol de la pestaña, y el de la
+  /// elegida. Sin [selectedMaterialIcon], el mismo con relleno
+  /// (`Icon.fill`), que los Material Symbols tienen como eje variable.
+  final IconData? materialIcon;
+  final IconData? selectedMaterialIcon;
 
   /// El SF Symbol de la pestaña sin elegir, y el de la elegida. Apple pide
   /// los rellenos para la elegida («Prefer filled symbols»).
@@ -29,6 +36,8 @@ class GlassTabItem {
     required this.sfSymbol,
     required this.activeSfSymbol,
     required this.label,
+    this.materialIcon,
+    this.selectedMaterialIcon,
     this.badge = 0,
   });
 }
@@ -53,7 +62,12 @@ List<CNTabBarItem> _nativeItems(List<GlassTabItem> items) => [
 /// Las pestañas para Material 3: el mismo ícono, relleno en la elegida.
 List<M3NavItem> _m3Items(List<GlassTabItem> items) => [
   for (final item in items)
-    M3NavItem(icon: item.icon, label: item.label, badge: item.badge),
+    M3NavItem(
+      icon: item.materialIcon ?? item.icon,
+      selectedIcon: item.selectedMaterialIcon,
+      label: item.label,
+      badge: item.badge,
+    ),
 ];
 
 /// Cuántas pestañas puede tener la barra nativa: Apple pide pocas (y la de
@@ -283,11 +297,11 @@ class GlassSidebar extends StatelessWidget {
         minWidth: 72,
         minExtendedWidth: 200,
         indicatorColor: colors.selectedIndicator,
-        selectedIconTheme: IconThemeData(
-          color: colors.accentInk,
+        selectedIconTheme: IconThemeData(color: colors.accentInk, size: 22),
+        unselectedIconTheme: IconThemeData(
+          color: colors.mutedForeground,
           size: 22,
         ),
-        unselectedIconTheme: IconThemeData(color: colors.mutedForeground, size: 22),
         selectedLabelTextStyle: TextStyle(
           color: colors.foreground,
           fontSize: 11,

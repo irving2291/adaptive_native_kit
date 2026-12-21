@@ -47,6 +47,11 @@ también en `dependency_overrides` con `path:`), y los
 `iconButtonFallbackBuilder` y `searchFieldFallbackBuilder` de la app quedan
 solo para iOS anterior a 26.
 
+Los menús (`GlassMenuButton`, los de `GlassBarGroup` y `GlassSelectMenu`)
+son en Android los de M3 con `MenuAnchor`. Cada ícono acepta un
+`materialIcon` opcional para Android (por ejemplo, un Material Symbol);
+la pestaña elegida lo lleva relleno, o usa `selectedMaterialIcon`.
+
 ## Uso
 
 ```yaml

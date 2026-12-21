@@ -2,17 +2,13 @@ import 'package:flutter/material.dart';
 
 /// Builds the fallback (pre‑iOS 26 / Android) round icon button, so an app
 /// can keep its own look. See [LiquidGlassThemeData.iconButtonFallbackBuilder].
-typedef GlassIconButtonFallbackBuilder = Widget Function(
-  BuildContext context,
-  GlassIconButtonFallback button,
-);
+typedef GlassIconButtonFallbackBuilder =
+    Widget Function(BuildContext context, GlassIconButtonFallback button);
 
 /// Builds the fallback search field. See
 /// [LiquidGlassThemeData.searchFieldFallbackBuilder].
-typedef GlassSearchFieldFallbackBuilder = Widget Function(
-  BuildContext context,
-  GlassSearchFieldFallback field,
-);
+typedef GlassSearchFieldFallbackBuilder =
+    Widget Function(BuildContext context, GlassSearchFieldFallback field);
 
 /// What a fallback round icon button needs to draw itself.
 @immutable
@@ -163,30 +159,29 @@ class LiquidGlassThemeData extends ThemeExtension<LiquidGlassThemeData> {
     double? wideLayoutMinWidth,
     GlassIconButtonFallbackBuilder? iconButtonFallbackBuilder,
     GlassSearchFieldFallbackBuilder? searchFieldFallbackBuilder,
-  }) =>
-      LiquidGlassThemeData(
-        accentColor: accentColor ?? this.accentColor,
-        accentInkColor: accentInkColor ?? this.accentInkColor,
-        onAccentColor: onAccentColor ?? this.onAccentColor,
-        badgeColor: badgeColor ?? this.badgeColor,
-        destructiveColor: destructiveColor ?? this.destructiveColor,
-        foregroundColor: foregroundColor ?? this.foregroundColor,
-        secondaryForegroundColor:
-            secondaryForegroundColor ?? this.secondaryForegroundColor,
-        mutedForegroundColor: mutedForegroundColor ?? this.mutedForegroundColor,
-        barColor: barColor ?? this.barColor,
-        backgroundColor: backgroundColor ?? this.backgroundColor,
-        separatorColor: separatorColor ?? this.separatorColor,
-        selectedIndicatorColor:
-            selectedIndicatorColor ?? this.selectedIndicatorColor,
-        floatingButtonColor: floatingButtonColor ?? this.floatingButtonColor,
-        menuIconColor: menuIconColor ?? this.menuIconColor,
-        wideLayoutMinWidth: wideLayoutMinWidth ?? this.wideLayoutMinWidth,
-        iconButtonFallbackBuilder:
-            iconButtonFallbackBuilder ?? this.iconButtonFallbackBuilder,
-        searchFieldFallbackBuilder:
-            searchFieldFallbackBuilder ?? this.searchFieldFallbackBuilder,
-      );
+  }) => LiquidGlassThemeData(
+    accentColor: accentColor ?? this.accentColor,
+    accentInkColor: accentInkColor ?? this.accentInkColor,
+    onAccentColor: onAccentColor ?? this.onAccentColor,
+    badgeColor: badgeColor ?? this.badgeColor,
+    destructiveColor: destructiveColor ?? this.destructiveColor,
+    foregroundColor: foregroundColor ?? this.foregroundColor,
+    secondaryForegroundColor:
+        secondaryForegroundColor ?? this.secondaryForegroundColor,
+    mutedForegroundColor: mutedForegroundColor ?? this.mutedForegroundColor,
+    barColor: barColor ?? this.barColor,
+    backgroundColor: backgroundColor ?? this.backgroundColor,
+    separatorColor: separatorColor ?? this.separatorColor,
+    selectedIndicatorColor:
+        selectedIndicatorColor ?? this.selectedIndicatorColor,
+    floatingButtonColor: floatingButtonColor ?? this.floatingButtonColor,
+    menuIconColor: menuIconColor ?? this.menuIconColor,
+    wideLayoutMinWidth: wideLayoutMinWidth ?? this.wideLayoutMinWidth,
+    iconButtonFallbackBuilder:
+        iconButtonFallbackBuilder ?? this.iconButtonFallbackBuilder,
+    searchFieldFallbackBuilder:
+        searchFieldFallbackBuilder ?? this.searchFieldFallbackBuilder,
+  );
 
   @override
   LiquidGlassThemeData lerp(
@@ -203,14 +198,18 @@ class LiquidGlassThemeData extends ThemeExtension<LiquidGlassThemeData> {
       badgeColor: c(badgeColor, other.badgeColor),
       destructiveColor: c(destructiveColor, other.destructiveColor),
       foregroundColor: c(foregroundColor, other.foregroundColor),
-      secondaryForegroundColor:
-          c(secondaryForegroundColor, other.secondaryForegroundColor),
+      secondaryForegroundColor: c(
+        secondaryForegroundColor,
+        other.secondaryForegroundColor,
+      ),
       mutedForegroundColor: c(mutedForegroundColor, other.mutedForegroundColor),
       barColor: c(barColor, other.barColor),
       backgroundColor: c(backgroundColor, other.backgroundColor),
       separatorColor: c(separatorColor, other.separatorColor),
-      selectedIndicatorColor:
-          c(selectedIndicatorColor, other.selectedIndicatorColor),
+      selectedIndicatorColor: c(
+        selectedIndicatorColor,
+        other.selectedIndicatorColor,
+      ),
       floatingButtonColor: c(floatingButtonColor, other.floatingButtonColor),
       menuIconColor: c(menuIconColor, other.menuIconColor),
       wideLayoutMinWidth: near.wideLayoutMinWidth,
@@ -288,8 +287,8 @@ class LiquidGlassTheme extends InheritedWidget {
       destructive: d.destructiveColor ?? s.error,
       foreground: d.foregroundColor ?? s.onSurface,
       secondaryForeground: d.secondaryForegroundColor ?? s.onSurfaceVariant,
-      mutedForeground: d.mutedForegroundColor ??
-          s.onSurfaceVariant.withValues(alpha: 0.7),
+      mutedForeground:
+          d.mutedForegroundColor ?? s.onSurfaceVariant.withValues(alpha: 0.7),
       bar: d.barColor ?? s.surfaceContainer,
       background: d.backgroundColor ?? s.surface,
       separator: d.separatorColor ?? s.outlineVariant,

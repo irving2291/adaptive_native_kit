@@ -17,7 +17,9 @@ class MeasureHeight extends SingleChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, RenderMeasureHeight renderObject) {
+    BuildContext context,
+    RenderMeasureHeight renderObject,
+  ) {
     renderObject.onChange = onChange;
   }
 }

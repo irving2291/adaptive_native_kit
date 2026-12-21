@@ -29,6 +29,9 @@ double _symbolSize(double size) => (size * 0.4).roundToDouble();
 /// VoiceOver: Apple pide un nombre para cada ícono.
 class GlassIconButton extends StatelessWidget {
   final IconData icon;
+
+  /// En Android (Material 3), en vez de [icon]: un Material Symbol.
+  final IconData? materialIcon;
   final String sfSymbol;
   final String tooltip;
   final VoidCallback? onPressed;
@@ -46,6 +49,7 @@ class GlassIconButton extends StatelessWidget {
   const GlassIconButton({
     super.key,
     required this.icon,
+    this.materialIcon,
     required this.sfSymbol,
     required this.tooltip,
     required this.onPressed,
@@ -60,7 +64,7 @@ class GlassIconButton extends StatelessWidget {
     if (GlassSupport.usesMaterial(context)) {
       // Android: el círculo tonal de Material 3, con 48 dp de área táctil.
       return M3IconButton(
-        icon: icon,
+        icon: materialIcon ?? icon,
         tooltip: tooltip,
         onPressed: onPressed,
         badge: badge ?? 0,
@@ -118,9 +122,11 @@ class _DefaultCircleButton extends StatelessWidget {
           tooltip: spec.tooltip,
           onPressed: spec.onPressed,
           padding: EdgeInsets.zero,
-          icon: Icon(spec.icon,
-              size: (spec.size * 0.45).roundToDouble(),
-              color: spec.iconColor ?? colors.secondaryForeground),
+          icon: Icon(
+            spec.icon,
+            size: (spec.size * 0.45).roundToDouble(),
+            color: spec.iconColor ?? colors.secondaryForeground,
+          ),
         ),
       ),
     );
@@ -134,6 +140,9 @@ class _DefaultCircleButton extends StatelessWidget {
 /// sombra de siempre, del color de las burbujas.
 class GlassFloatingButton extends StatelessWidget {
   final IconData icon;
+
+  /// En Android (Material 3), en vez de [icon]: un Material Symbol.
+  final IconData? materialIcon;
   final String sfSymbol;
   final String tooltip;
   final VoidCallback onPressed;
@@ -147,6 +156,7 @@ class GlassFloatingButton extends StatelessWidget {
   const GlassFloatingButton({
     super.key,
     required this.icon,
+    this.materialIcon,
     required this.sfSymbol,
     required this.tooltip,
     required this.onPressed,
@@ -168,7 +178,7 @@ class GlassFloatingButton extends StatelessWidget {
     }
     if (GlassSupport.usesMaterial(context)) {
       return M3FloatingButton(
-        icon: icon,
+        icon: materialIcon ?? icon,
         tooltip: tooltip,
         onPressed: onPressed,
         badge: badge,
@@ -255,6 +265,9 @@ class _NativeGlassButton extends StatelessWidget {
 /// siempre, con el globo rojo.
 class GlassBarButton extends StatelessWidget {
   final IconData icon;
+
+  /// En Android (Material 3), en vez de [icon]: un Material Symbol.
+  final IconData? materialIcon;
   final String sfSymbol;
   final String tooltip;
   final VoidCallback? onPressed;
@@ -267,6 +280,7 @@ class GlassBarButton extends StatelessWidget {
   const GlassBarButton({
     super.key,
     required this.icon,
+    this.materialIcon,
     required this.sfSymbol,
     required this.tooltip,
     required this.onPressed,
@@ -283,27 +297,31 @@ class GlassBarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (GlassSupport.isNative(context)) {
-      return GlassMenuGroup(items: [
-        GlassBarItem(
-          icon: icon,
-          sfSymbol: sfSymbol,
-          tooltip: tooltip,
-          onPressed: onPressed,
-          badge: badge,
-          prominent: prominent,
-        ),
-      ]);
+      return GlassMenuGroup(
+        items: [
+          GlassBarItem(
+            icon: icon,
+            sfSymbol: sfSymbol,
+            tooltip: tooltip,
+            onPressed: onPressed,
+            badge: badge,
+            prominent: prominent,
+          ),
+        ],
+      );
     }
     final ink = context.glassColors.foreground;
     if (GlassSupport.usesMaterial(context)) {
       return M3IconButton(
-        icon: icon,
+        icon: materialIcon ?? icon,
         tooltip: tooltip,
         onPressed: onPressed,
         badge: badge,
         badgeColor: context.glassColors.badge,
         badgeTextColor: Colors.white,
-        style: prominent ? M3IconButtonStyle.filled : M3IconButtonStyle.standard,
+        style: prominent
+            ? M3IconButtonStyle.filled
+            : M3IconButtonStyle.standard,
         iconColor: prominent ? null : ink,
       );
     }

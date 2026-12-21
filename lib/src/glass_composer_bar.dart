@@ -68,10 +68,9 @@ class GlassComposerBar extends StatelessWidget {
     if (GlassSupport.usesMaterial(context)) {
       // Android: la barra de Material 3, con 48 dp, onda y nombres.
       return MaterialExpressiveTheme(
-        data: MaterialExpressiveTheme.of(context).copyWith(
-          accentColor: colors.accent,
-          onAccentColor: colors.onAccent,
-        ),
+        data: MaterialExpressiveTheme.of(
+          context,
+        ).copyWith(accentColor: colors.accent, onAccentColor: colors.onAccent),
         child: M3ComposerBar(
           field: field,
           leadingIcon: leadingIcon,
@@ -112,7 +111,8 @@ class GlassComposerBar extends StatelessWidget {
     final capsule = GlassSurface(
       radius: height / 2,
       fallback: BoxDecoration(
-        color: fieldColor ?? Theme.of(context).colorScheme.surfaceContainerHighest,
+        color:
+            fieldColor ?? Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(height / 2),
       ),
       child: Container(
