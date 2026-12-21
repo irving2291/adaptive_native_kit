@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:material_expressive_kit/material_expressive_kit.dart'
+    show M3LargeTitleScrollView;
 import 'glass_bar_group.dart';
 import 'glass_support.dart';
 import 'glass_theme.dart';
@@ -137,8 +139,12 @@ class GlassLargeTitleList extends StatefulWidget {
   /// Si esta pantalla lleva título grande: teléfono con iOS 26+, en
   /// vertical. En la tableta las listas van al lado del detalle y conservan
   /// su barra; en horizontal UIKit tampoco muestra el título grande.
+  ///
+  /// En Android (Material 3) también, con la top app bar large de M3 que se
+  /// encoge al bajar (`M3LargeTitleScrollView`).
   static bool enabledFor(BuildContext context) =>
-      GlassSupport.isNative(context) && !LiquidGlassTheme.isWide(context);
+      (GlassSupport.isNative(context) || GlassSupport.usesMaterial(context)) &&
+      !LiquidGlassTheme.isWide(context);
 
   @override
   State<GlassLargeTitleList> createState() => _GlassLargeTitleListState();
@@ -180,8 +186,23 @@ class _GlassLargeTitleListState extends State<GlassLargeTitleList> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.glassColors;
     final w = widget;
+    if (GlassSupport.usesMaterial(context)) {
+      return M3LargeTitleScrollView(
+        title: w.title,
+        actions: w.actions,
+        leading: w.leading,
+        header: w.header,
+        onRefresh: w.onRefresh,
+        itemCount: w.itemCount,
+        itemBuilder: w.itemBuilder,
+        padding: w.padding,
+        placeholder: w.placeholder,
+        slivers: w.slivers,
+        backgroundColor: w.backgroundColor,
+      );
+    }
+    final colors = context.glassColors;
     final top = MediaQuery.paddingOf(context).top;
     final barTop = top + GlassLargeTitleList.barHeight;
     final background = w.backgroundColor ?? colors.bar;

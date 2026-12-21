@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_expressive_kit/material_expressive_kit.dart';
 
 import 'glass_support.dart';
 import 'glass_surface.dart';
@@ -64,6 +65,27 @@ class GlassComposerBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.glassColors;
+    if (GlassSupport.usesMaterial(context)) {
+      // Android: la barra de Material 3, con 48 dp, onda y nombres.
+      return MaterialExpressiveTheme(
+        data: MaterialExpressiveTheme.of(context).copyWith(
+          accentColor: colors.accent,
+          onAccentColor: colors.onAccent,
+        ),
+        child: M3ComposerBar(
+          field: field,
+          leadingIcon: leadingIcon,
+          leadingTooltip: leadingTooltip,
+          onLeading: onLeading,
+          fieldTrailing: fieldTrailing,
+          actionIcon: actionIcon,
+          actionTooltip: actionTooltip,
+          onAction: onAction,
+          fieldColor: fieldColor,
+          padding: padding,
+        ),
+      );
+    }
     final native = GlassSupport.isNative(context);
     final safe = MediaQuery.paddingOf(context).bottom;
 

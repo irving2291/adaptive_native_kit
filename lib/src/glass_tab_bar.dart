@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
+import 'package:material_expressive_kit/material_expressive_kit.dart'
+    show M3NavItem, M3NavigationBar, M3NavigationRail;
 import 'glass_buttons.dart';
 import 'glass_support.dart';
 import 'glass_theme.dart';
@@ -46,6 +48,12 @@ List<CNTabBarItem> _nativeItems(List<GlassTabItem> items) => [
       activeIcon: CNSymbol(item.activeSfSymbol, size: 0),
       badge: item.badge > 0 ? _badgeText(item.badge) : null,
     ),
+];
+
+/// Las pestañas para Material 3: el mismo ícono, relleno en la elegida.
+List<M3NavItem> _m3Items(List<GlassTabItem> items) => [
+  for (final item in items)
+    M3NavItem(icon: item.icon, label: item.label, badge: item.badge),
 ];
 
 /// Cuántas pestañas puede tener la barra nativa: Apple pide pocas (y la de
@@ -106,6 +114,13 @@ class GlassTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (GlassSupport.usesMaterial(context)) {
+      return M3NavigationBar(
+        items: _m3Items(items),
+        currentIndex: currentIndex,
+        onTap: onTap,
+      );
+    }
     final colors = context.glassColors;
     if (GlassSupport.isNative(context) && _nativeFits(items)) {
       final selected = items[currentIndex.clamp(0, items.length - 1)];
@@ -228,6 +243,14 @@ class GlassSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.glassColors;
+    if (GlassSupport.usesMaterial(context)) {
+      return M3NavigationRail(
+        items: _m3Items(items),
+        currentIndex: currentIndex,
+        onTap: onTap,
+        extended: extended,
+      );
+    }
     if (GlassSupport.isNative(context) && items.isNotEmpty) {
       return SafeArea(
         right: false,

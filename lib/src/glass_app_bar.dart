@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_expressive_kit/material_expressive_kit.dart';
 
 import 'glass_bar_group.dart';
 import 'glass_buttons.dart';
@@ -101,6 +102,21 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     final colors = context.glassColors;
     final titleWidget = _title(context, native);
     final group = items.isEmpty ? null : GlassBarGroup(items: items);
+    if (GlassSupport.usesMaterial(context)) {
+      // Android: la top app bar small de Material 3 (título a la izquierda,
+      // subtítulo debajo, superficie al pasar contenido por debajo).
+      return M3TopAppBar(
+        backgroundColor: backgroundColor,
+        automaticallyImplyLeading: automaticallyImplyLeading,
+        leading: leading ?? _fallbackLeading(context),
+        title: title,
+        subtitle: subtitle,
+        titleSpacing: titleSpacing,
+        centerTitle: centerTitle,
+        actions: [...actions, ?group],
+        bottom: bottom,
+      );
+    }
     if (!native) {
       return AppBar(
         backgroundColor: backgroundColor,
@@ -264,6 +280,21 @@ class GlassActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final safe = MediaQuery.paddingOf(context).bottom;
+    if (GlassSupport.usesMaterial(context)) {
+      return fallback ??
+          M3ActionBar(
+            status: status,
+            actions: [
+              for (final a in actions)
+                M3ActionBarButton(
+                  key: a.key,
+                  label: a.label,
+                  onPressed: a.onPressed,
+                  prominent: a.prominent,
+                ),
+            ],
+          );
+    }
     if (!GlassSupport.isNative(context)) {
       return fallback ?? _MaterialActionBar(status: status, actions: actions);
     }

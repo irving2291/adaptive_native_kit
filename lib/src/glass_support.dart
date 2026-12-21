@@ -4,6 +4,8 @@ import 'package:cupertino_native_better/cupertino_native_better.dart'
     show PlatformVersion;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:material_expressive_kit/material_expressive_kit.dart'
+    show M3Support;
 
 /// Cuándo las piezas de vidrio usan el Liquid Glass nativo de iOS.
 ///
@@ -33,4 +35,11 @@ abstract final class GlassSupport {
     if (!Platform.isIOS) return false;
     return PlatformVersion.shouldUseNativeGlass;
   }
+
+  /// Si esta pantalla usa las piezas de Material 3 de
+  /// `material_expressive_kit` en vez del respaldo propio: en Android (la
+  /// plataforma del tema, como `isCupertino`). En iOS anterior a 26 cada
+  /// pieza sigue con el respaldo de siempre.
+  static bool usesMaterial(BuildContext context) =>
+      !isNative(context) && M3Support.isMaterial(context);
 }

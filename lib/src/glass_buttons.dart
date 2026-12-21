@@ -1,5 +1,6 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
+import 'package:material_expressive_kit/material_expressive_kit.dart';
 import 'glass_bar_group.dart';
 import 'glass_menu_group.dart';
 import 'glass_support.dart';
@@ -56,6 +57,19 @@ class GlassIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (GlassSupport.usesMaterial(context)) {
+      // Android: el círculo tonal de Material 3, con 48 dp de área táctil.
+      return M3IconButton(
+        icon: icon,
+        tooltip: tooltip,
+        onPressed: onPressed,
+        badge: badge ?? 0,
+        badgeColor: context.glassColors.badge,
+        style: prominent ? M3IconButtonStyle.filled : M3IconButtonStyle.tonal,
+        size: size < 40 ? size : 40,
+        iconColor: prominent ? null : iconColor,
+      );
+    }
     if (!GlassSupport.isNative(context)) {
       final spec = GlassIconButtonFallback(
         icon: icon,
@@ -150,6 +164,15 @@ class GlassFloatingButton extends StatelessWidget {
         badge: badge,
         size: size,
         style: CNButtonStyle.glass,
+      );
+    }
+    if (GlassSupport.usesMaterial(context)) {
+      return M3FloatingButton(
+        icon: icon,
+        tooltip: tooltip,
+        onPressed: onPressed,
+        badge: badge,
+        size: size,
       );
     }
     final colors = context.glassColors;
@@ -272,6 +295,18 @@ class GlassBarButton extends StatelessWidget {
       ]);
     }
     final ink = context.glassColors.foreground;
+    if (GlassSupport.usesMaterial(context)) {
+      return M3IconButton(
+        icon: icon,
+        tooltip: tooltip,
+        onPressed: onPressed,
+        badge: badge,
+        badgeColor: context.glassColors.badge,
+        badgeTextColor: Colors.white,
+        style: prominent ? M3IconButtonStyle.filled : M3IconButtonStyle.standard,
+        iconColor: prominent ? null : ink,
+      );
+    }
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,

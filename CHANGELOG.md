@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.7.0
+
+- Android usa las piezas de Material 3 de `material_expressive_kit` 0.1.0
+  (nueva dependencia por git, con tag) en lugar del respaldo propio. iOS
+  anterior a 26 sigue con el respaldo de siempre.
+- `GlassSupport.usesMaterial(context)`: Android (la plataforma del tema).
+- `GlassAppBar` → `M3TopAppBar` (título a la izquierda, subtítulo, superficie
+  al pasar contenido por debajo); `GlassActionBar` → `M3ActionBar`, sin
+  línea.
+- `GlassBarButton`, `GlassIconButton` (tonal; lleno si `prominent`),
+  `GlassFloatingButton` y los botones sin menú de `GlassBarGroup` →
+  `M3IconButton` / `M3FloatingButton`, siempre con 48 dp de área táctil.
+- `GlassSearchField` → `M3SearchField` (`SearchBar` de M3).
+- `GlassTabBar` → `M3NavigationBar` y `GlassSidebar` → `M3NavigationRail`,
+  con el ícono relleno en el destino elegido.
+- `GlassLargeTitleList` → `M3LargeTitleScrollView` (top app bar large de M3
+  que se encoge), y `GlassLargeTitleList.enabledFor` también es verdadero
+  en un teléfono Android.
+- `GlassComposerBar` → `M3ComposerBar`: 48 dp, onda y nombre para TalkBack
+  en la acción.
+- En Android ya no se usan `iconButtonFallbackBuilder` ni
+  `searchFieldFallbackBuilder`: quedan para iOS anterior a 26.
+
 ## 0.6.0
 
 - `GlassMenuButton.plain`: el mismo menú de acciones (pull-down) sobre un

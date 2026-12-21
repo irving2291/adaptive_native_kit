@@ -6,6 +6,7 @@ import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_kit/liquid_glass_kit.dart';
+import 'package:material_expressive_kit/material_expressive_kit.dart';
 
 const _accent = Color(0xFF7C3AED);
 
@@ -108,6 +109,9 @@ void main() {
           iconButtonFallbackBuilder: (c, b) => Text('botón ${b.tooltip}'),
           searchFieldFallbackBuilder: (c, f) => Text('campo ${f.hint} ${f.capsule}'),
         ),
+        // Los respaldos de la app son los de iOS anterior a 26; en Android
+        // manda Material 3 (ver abajo).
+        platform: TargetPlatform.iOS,
       ));
       expect(find.text('botón Nuevo'), findsOneWidget);
       expect(find.text('campo Buscar false'), findsOneWidget);
@@ -160,6 +164,7 @@ void main() {
           onAction: () => sent++,
         ),
         theme: const LiquidGlassThemeData(accentColor: _accent),
+        platform: TargetPlatform.iOS,
       ));
       final circle = tester.widget<Container>(find.descendant(
           of: find.byKey(const Key('glass-composer-action')),
@@ -183,6 +188,145 @@ void main() {
       await tester.pumpWidget(layer(90));
       await tester.pump();
       expect(heights, [40, 90]);
+    });
+  });
+
+  group('Android: las piezas de material_expressive_kit', () {
+    const tabs = [
+      GlassTabItem(icon: Icons.chat_bubble_outline, sfSymbol: 'bubble', activeSfSymbol: 'bubble.fill', label: 'Chats', badge: 4),
+      GlassTabItem(icon: Icons.settings_outlined, sfSymbol: 'gear', activeSfSymbol: 'gear', label: 'Ajustes'),
+    ];
+
+    testWidgets('barra de pestañas y barra lateral de M3', (tester) async {
+      await tester.pumpWidget(_host(Column(children: [
+        GlassTabBar(items: tabs, currentIndex: 0, onTap: (_) {}),
+        SizedBox(
+          height: 300,
+          child: GlassSidebar(items: tabs, currentIndex: 1, onTap: (_) {}),
+        ),
+      ])));
+      expect(find.byType(M3NavigationBar), findsOneWidget);
+      expect(find.byType(M3NavigationRail), findsOneWidget);
+      expect(find.text('4'), findsNWidgets(2));
+    });
+
+    testWidgets('título grande: top app bar large de M3 en el teléfono',
+        (tester) async {
+      late bool enabled;
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: Builder(builder: (c) {
+          enabled = GlassLargeTitleList.enabledFor(c);
+          return Scaffold(
+            body: GlassLargeTitleList(
+              title: 'Chats',
+              itemCount: 3,
+              itemBuilder: (c, i) => Text('fila $i'),
+            ),
+          );
+        }),
+      ));
+      expect(enabled, isTrue);
+      expect(find.byType(M3LargeTitleScrollView), findsOneWidget);
+      expect(find.byKey(const Key('m3-large-top-app-bar')), findsOneWidget);
+    });
+
+    testWidgets('botones de 48 dp, buscador de M3, sin los respaldos de la app',
+        (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(_host(
+        Column(children: [
+          GlassIconButton(icon: Icons.add, sfSymbol: 'plus', tooltip: 'Nuevo', onPressed: () {}),
+          GlassBarButton(icon: Icons.notifications_none, sfSymbol: 'bell', tooltip: 'Avisos', badge: 2, onPressed: () {}),
+          GlassFloatingButton(icon: Icons.arrow_downward, sfSymbol: 'chevron.down', tooltip: 'Bajar', onPressed: () {}),
+          GlassBarGroup(items: [
+            GlassBarItem(icon: Icons.call, sfSymbol: 'phone', tooltip: 'Llamar', onPressed: () {}),
+          ]),
+          GlassSearchField(controller: controller, hint: 'Buscar'),
+        ]),
+        theme: LiquidGlassThemeData(
+          iconButtonFallbackBuilder: (c, b) => Text('botón ${b.tooltip}'),
+          searchFieldFallbackBuilder: (c, f) => Text('campo ${f.hint}'),
+        ),
+      ));
+      expect(find.text('botón Nuevo'), findsNothing);
+      expect(find.text('campo Buscar'), findsNothing);
+      expect(find.byType(M3IconButton), findsNWidgets(3));
+      expect(find.byType(M3FloatingButton), findsOneWidget);
+      expect(find.byType(M3SearchField), findsOneWidget);
+      for (final b in tester.widgetList<M3IconButton>(find.byType(M3IconButton))) {
+        final size = tester.getSize(find.byWidget(b));
+        expect(size.width, greaterThanOrEqualTo(48), reason: b.tooltip);
+        expect(size.height, greaterThanOrEqualTo(48), reason: b.tooltip);
+      }
+      expect(find.text('2'), findsOneWidget);
+    });
+
+    testWidgets('barra de arriba: la small de M3 con subtítulo, a la izquierda',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(colorSchemeSeed: Colors.teal),
+        home: Scaffold(
+          appBar: GlassAppBar(
+            title: const Text('Ana'),
+            subtitle: '+52 55',
+            items: [
+              GlassBarItem(icon: Icons.call, sfSymbol: 'phone', tooltip: 'Llamar', onPressed: () {}),
+            ],
+          ),
+        ),
+      ));
+      expect(find.byType(M3TopAppBar), findsOneWidget);
+      expect(find.text('+52 55'), findsOneWidget);
+      expect(find.byTooltip('Llamar'), findsOneWidget);
+    });
+
+    testWidgets('barra de acciones: la de M3, sin línea', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(colorSchemeSeed: Colors.teal),
+        home: Scaffold(
+          bottomNavigationBar: GlassActionBar(actions: [
+            GlassActionBarButton(label: 'Guardar', onPressed: () {}, prominent: true),
+          ]),
+        ),
+      ));
+      expect(find.byType(M3ActionBar), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Guardar'), findsOneWidget);
+    });
+
+    testWidgets('barra de escribir: 48 dp, onda, nombre y acento', (tester) async {
+      var sent = 0;
+      await tester.pumpWidget(_host(
+        GlassComposerBar(
+          field: const TextField(decoration: InputDecoration(border: InputBorder.none)),
+          leadingIcon: Icons.add,
+          leadingTooltip: 'Adjuntar',
+          onLeading: () {},
+          actionIcon: Icons.send,
+          actionTooltip: 'Enviar',
+          onAction: () => sent++,
+        ),
+        theme: const LiquidGlassThemeData(accentColor: _accent),
+      ));
+      expect(find.byType(M3ComposerBar), findsOneWidget);
+      final action = find.byKey(const Key('glass-composer-action'));
+      expect(tester.getSize(action), const Size(48, 48));
+      final material = tester.widget<Material>(
+          find.descendant(of: action, matching: find.byType(Material)));
+      expect(material.color, _accent);
+      expect(find.bySemanticsLabel('Enviar'), findsOneWidget);
+      await tester.tap(action);
+      expect(sent, 1);
+    });
+
+    testWidgets('iOS anterior a 26 no usa Material', (tester) async {
+      late BuildContext ctx;
+      await tester.pumpWidget(_host(Builder(builder: (c) {
+        ctx = c;
+        return const SizedBox();
+      }), platform: TargetPlatform.iOS));
+      expect(GlassSupport.usesMaterial(ctx), isFalse);
     });
   });
 

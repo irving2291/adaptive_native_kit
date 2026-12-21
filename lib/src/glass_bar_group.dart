@@ -1,5 +1,6 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
+import 'package:material_expressive_kit/material_expressive_kit.dart';
 import 'glass_buttons.dart';
 import 'glass_menu.dart';
 import 'glass_menu_group.dart';
@@ -140,6 +141,19 @@ class _FallbackBarButton extends StatelessWidget {
       );
     }
     if (item.hasMenu) return _FallbackMenuButton(item: item, icon: icon);
+    if (GlassSupport.usesMaterial(context)) {
+      return M3IconButton(
+        key: item.key,
+        icon: item.icon,
+        tooltip: item.tooltip,
+        onPressed: item.onPressed,
+        badge: item.badge,
+        dot: item.dot,
+        badgeColor: item.badgeColor ?? colors.badge,
+        badgeTextColor: item.badgeTextColor ?? Colors.white,
+        iconColor: colors.secondaryForeground,
+      );
+    }
     return IconButton(
       key: item.key,
       tooltip: item.tooltip,

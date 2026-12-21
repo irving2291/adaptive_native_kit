@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:material_expressive_kit/material_expressive_kit.dart';
 
 import 'glass_support.dart';
 import 'glass_theme.dart';
@@ -13,7 +14,8 @@ import 'glass_theme.dart';
 /// de texto nativo dentro de Flutter pelea con el teclado, el foco y el
 /// autocorrector; el de Flutter ya se comporta como el del sistema.
 ///
-/// Antes de iOS 26 y en Android es el campo que dé
+/// En Android es el `SearchBar` de Material 3 (`M3SearchField`). Antes de
+/// iOS 26 es el campo que dé
 /// [LiquidGlassThemeData.searchFieldFallbackBuilder], o un
 /// `CupertinoSearchTextField` sin más.
 ///
@@ -36,6 +38,16 @@ class GlassSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (GlassSupport.usesMaterial(context)) {
+      // Android: el `SearchBar` de Material 3 en el contenido.
+      return M3SearchField(
+        controller: controller,
+        hint: hint,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        focusNode: focusNode,
+      );
+    }
     final native = GlassSupport.isNative(context);
     final builder = LiquidGlassTheme.of(context).searchFieldFallbackBuilder;
     if (builder != null) {

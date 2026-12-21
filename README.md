@@ -12,32 +12,40 @@ SwiftUI: la **cápsula de botones unidos con menús con secciones** (ver abajo).
 
 ## Componentes
 
-| Pieza | iOS 26+ (nativo) | Respaldo (iOS < 26, Android) |
+| Pieza | iOS 26+ (nativo) | Android (material_expressive_kit) e iOS < 26 (respaldo) |
 |---|---|---|
-| `GlassAppBar` | La barra de arriba sin fondo: volver de vidrio (cerrar si la pantalla es un diálogo), título y subtítulo centrados, acciones (`items`) juntas en una cápsula con menú nativo si llevan `sections`, `UIScrollEdgeEffect` `.soft` detrás | El `AppBar` de siempre, con `backgroundColor` e `IconButton` |
-| `GlassActionBar` | Barra de acciones de abajo sin franja: estado corto a la izquierda y botones de vidrio, el principal (`prominent`) teñido a la derecha | `fallback` (la barra de la app) o una barra con botones de Material |
-| `GlassTabBar` | `UITabBar` flotante, píldora de vidrio, globo, `UIScrollEdgeEffect` `.soft` debajo; se recoge al bajar (`minimized`) | `NavigationBar` de Material 3 |
-| `GlassSidebar` | Barra lateral de vidrio (tableta) | `NavigationRail` |
-| `GlassBarButton` | Círculo de vidrio de 44 pt (la vista de `GlassMenuGroup`) con su SF Symbol de 17 pt; `prominent` → teñido del acento | `IconButton` con globo |
-| `GlassIconButton` | `UIButton` `.glass()` redondo | El que dé `iconButtonFallbackBuilder`, o un círculo tonal |
-| `GlassFloatingButton` | `UIButton` `.glass()` sobre el contenido | Círculo con sombra |
-| `GlassBarGroup` | Una sola cápsula de vidrio de 44 pt con los botones dentro (36 pt cada uno, 4 pt en las puntas), menús con secciones si hay | `IconButton` uno al lado del otro |
+| `GlassAppBar` | La barra de arriba sin fondo: volver de vidrio (cerrar si la pantalla es un diálogo), título y subtítulo centrados, acciones (`items`) juntas en una cápsula con menú nativo si llevan `sections`, `UIScrollEdgeEffect` `.soft` detrás | Android: `M3TopAppBar`. iOS < 26: el `AppBar` de siempre, con `backgroundColor` e `IconButton` |
+| `GlassActionBar` | Barra de acciones de abajo sin franja: estado corto a la izquierda y botones de vidrio, el principal (`prominent`) teñido a la derecha | `fallback` (la barra de la app); si no, Android: `M3ActionBar`, iOS < 26: una barra con botones de Material |
+| `GlassTabBar` | `UITabBar` flotante, píldora de vidrio, globo, `UIScrollEdgeEffect` `.soft` debajo; se recoge al bajar (`minimized`) | `NavigationBar` de Material 3; en Android `M3NavigationBar`, con el ícono relleno en la elegida |
+| `GlassSidebar` | Barra lateral de vidrio (tableta) | `NavigationRail`; en Android `M3NavigationRail` |
+| `GlassBarButton` | Círculo de vidrio de 44 pt (la vista de `GlassMenuGroup`) con su SF Symbol de 17 pt; `prominent` → teñido del acento | Android: `M3IconButton` (48 dp). iOS < 26: `IconButton` con globo |
+| `GlassIconButton` | `UIButton` `.glass()` redondo | Android: `M3IconButton` tonal (lleno si `prominent`), 48 dp. iOS < 26: el que dé `iconButtonFallbackBuilder`, o un círculo tonal |
+| `GlassFloatingButton` | `UIButton` `.glass()` sobre el contenido | Android: `M3FloatingButton`. iOS < 26: círculo con sombra |
+| `GlassBarGroup` | Una sola cápsula de vidrio de 44 pt con los botones dentro (36 pt cada uno, 4 pt en las puntas), menús con secciones si hay | Android: `M3IconButton` uno al lado del otro. iOS < 26: `IconButton` |
 | `GlassMenuGroup` | La vista propia (SwiftUI) de todos los botones de barra: **una sola capa** `Capsule()` con `.glassEffect(.regular.interactive())` detrás de los botones, SF Symbols de 17 pt peso regular escala media, y `Menu` con `Section` | Menú desplegable de Material |
 | `GlassMenuButton` | Menú de acciones (pull-down): círculo de vidrio de 44 pt con el `UIMenu` del sistema, con SF Symbol por opción, secciones con título y separadores. `GlassMenuButton.plain`: solo el ícono, sin vidrio propio, para ir dentro de otra superficie (el clip de una barra de escribir) | Menú desplegable de Material anclado al botón |
 | `GlassBackButton` | Botón redondo de vidrio con `chevron.backward` | Flecha de cada sistema |
 | `GlassTopEdge` | `UIScrollEdgeEffect` `.soft` en vez del fondo de la barra | Fondo de barra de un color |
-| `GlassLargeTitleList` | Título grande de 34 pt que se va al subir; el pequeño (17 pt) entra cuando el grande se fue. Barra sin fondo. Alineación `auto` (izquierda, centro con botón a la izquierda) | — (no se usa: lista normal) |
-| `GlassSearchField` | Campo del sistema en cápsula (no es vidrio: va en el contenido) | El que dé `searchFieldFallbackBuilder`, o `CupertinoSearchTextField` |
+| `GlassLargeTitleList` | Título grande de 34 pt que se va al subir; el pequeño (17 pt) entra cuando el grande se fue. Barra sin fondo. Alineación `auto` (izquierda, centro con botón a la izquierda) | Android: `M3LargeTitleScrollView` (top app bar large de M3 que se encoge); iOS anterior: no se usa |
+| `GlassSearchField` | Campo del sistema en cápsula (no es vidrio: va en el contenido) | Android: `M3SearchField` (`SearchBar` de M3). iOS < 26: el que dé `searchFieldFallbackBuilder`, o `CupertinoSearchTextField` |
 | `showGlassSheet` / `GlassSheetBar` / `GlassTextButton` | Hoja con agarradera: page sheet en iPhone, form sheet en iPad, con las medidas de `UISheetPresentationController`. A media altura flota con margen y vidrio del sistema; a altura completa se pega a los bordes y es opaca. «Listo» en cápsula del ancho de su texto | Hoja modal de Material 3 |
 | `GlassSelectMenu` / `GlassSelectOption` / `GlassSelectSection` | Pop-up button del sistema (`UIButton` con `UIMenu`, `changesSelectionAsPrimaryAction`): el valor con ⌃⌄ en el acento abre un menú de vidrio anclado, con un ícono por opción, ✓ en la elegida y secciones opcionales. Para elegir un valor entre pocas opciones | Menú desplegable de Material 3 (`MenuAnchor`) con ✓ |
 | `showGlassModalSheet` / `GlassSheetBackground` / `GlassSheetGrabber` | Hoja del alto de su contenido (detent `.custom`), flotante y de vidrio, con la agarradera del sistema; `GlassSheetBackground` es el fondo para hojas propias | Hoja modal de Material 3 con su agarradera |
 | `GlassSurface` | `glassEffect` de SwiftUI detrás de un control de Flutter (no toma toques) | La decoración que se le pase |
 | `GlassBottomPanel` | Tarjeta de vidrio flotante abajo, sin franja | Barra de un color con línea arriba |
-| `GlassComposerBar` | Barra de escribir flotante: «+», campo en cápsula y acción teñida, todo de vidrio | Cápsula y círculo del acento, sin franja |
+| `GlassComposerBar` | Barra de escribir flotante: «+», campo en cápsula y acción teñida, todo de vidrio | Android: `M3ComposerBar` (48 dp, onda, nombres). iOS < 26: cápsula y círculo del acento, sin franja |
 | `MeasureHeight` | — | Avisa el alto de lo que flota sobre una lista |
 
 Cuándo hay vidrio nativo: `GlassSupport.isNative(context)` (iOS 26+ de verdad,
 con la plataforma del tema en iOS). En pruebas, `GlassSupport.debugNativeOverride`.
+
+Cuándo hay Material 3: `GlassSupport.usesMaterial(context)` (la plataforma del
+tema es Android). Ahí cada pieza usa la de
+[`material_expressive_kit`](https://github.com/irving2291/material_expressive_kit)
+(dependencia por git con tag; una app que lo copia con git subtree lo pone
+también en `dependency_overrides` con `path:`), y los
+`iconButtonFallbackBuilder` y `searchFieldFallbackBuilder` de la app quedan
+solo para iOS anterior a 26.
 
 ## Uso
 
