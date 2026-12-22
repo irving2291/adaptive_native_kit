@@ -1,5 +1,33 @@
 # liquid_glass_kit
 
+**iOS 26 Liquid Glass components for Flutter.** On iPhone and iPad with
+iOS 26 or later each widget is the real UIKit / SwiftUI control (embedded as
+a platform view), so it gets the system's glass, morphing and haptics. On
+earlier iOS it falls back to Cupertino widgets, and on Android to Material 3
+(via `material_expressive_kit`). It ships no colors or strings of its own:
+the accent and the rest come from `LiquidGlassTheme`.
+
+Covers the HIG components for iOS: tab bar (with search tab and bottom
+accessory), toolbars and bar button groups, large titles, glass and
+prominent-glass buttons, close button, pull-down and pop-up menus, context
+menus with preview, action sheets, alerts, sheets with detents, popovers,
+segmented controls, sliders, steppers, toggles, wheel / menu / inline
+pickers, date and time pickers, color wells, progress bars, activity
+indicators, page controls, gauges, grouped lists with swipe actions,
+disclosure groups, text / secure / multiline fields, token fields, badges
+and scroll edge effects. See the tables below (in Spanish) and the example
+app.
+
+| Android (Material 3) | | |
+|---|---|---|
+| ![Android catalog 1](https://raw.githubusercontent.com/irving2291/liquid_glass_kit/main/doc/screenshots/android_catalog.png) | ![Android catalog 2](https://raw.githubusercontent.com/irving2291/liquid_glass_kit/main/doc/screenshots/android_catalog_2.png) | ![Android catalog 3](https://raw.githubusercontent.com/irving2291/liquid_glass_kit/main/doc/screenshots/android_catalog_3.png) |
+
+iOS 26 screenshots (native Liquid Glass) are pending: they need an iPhone or
+the Xcode 26 simulator (see PUBLISHING.md).
+
+---
+
+
 Componentes de **Liquid Glass** para Flutter. En un iPhone o iPad con
 **iOS 26 o posterior** cada pieza es una vista nativa de UIKit o SwiftUI
 (metida como platform view); en iOS anterior y en Android, cada una dibuja un
@@ -39,6 +67,23 @@ SwiftUI: la **cápsula de botones unidos con menús con secciones** (ver abajo).
 | `GlassBottomPanel` | Tarjeta de vidrio flotante abajo, sin franja | Barra de un color con línea arriba |
 | `GlassComposerBar` | Barra de escribir flotante: «+», campo en cápsula y acción teñida, todo de vidrio | Android: `M3ComposerBar` (48 dp, onda, nombres). iOS < 26: cápsula y círculo del acento, sin franja |
 | `MeasureHeight` | — | Avisa el alto de lo que flota sobre una lista |
+| `GlassSegmentedControl` | `UISegmentedControl` (32 pt): la píldora elegida se desliza y se vuelve de vidrio al arrastrarla | Android: `SegmentedButton` de M3. iOS < 26: `CupertinoSlidingSegmentedControl` |
+| `GlassSlider` | `UISlider`: el pulgar se vuelve de vidrio al arrastrar; pasos, marcas y `neutralValue` de iOS 26 | Android: `Slider` de M3. iOS < 26: `CupertinoSlider` (vibra en cada paso) |
+| `GlassStepper` | `UIStepper` | Android: − y + tonales de 48 dp. iOS < 26: réplica de 94 × 32 pt con repetición |
+| `GlassPageControl` | `UIPageControl` (sigue un `PageController`) | Android: puntos con la píldora del acento. iOS < 26: puntos de 7 pt |
+| `GlassProgressBar` / `GlassActivityIndicator` | La barra de 4 pt de `UIProgressView` y la ruedita de 20 / 37 pt, en Flutter (no llevan vidrio; sin platform view en listas) | `LinearProgressIndicator` / `CircularProgressIndicator` de M3 |
+| `GlassGauge` | `Gauge` de SwiftUI (anillo, anillo de capacidad, barra, línea) | Réplica en Flutter con las mismas etiquetas |
+| `showGlassAlert` | `UIAlertController` `.alert` de vidrio, con campos de texto | Android: `AlertDialog` de M3. iOS < 26: `CupertinoAlertDialog` |
+| `showGlassPopover` | Globo de Liquid Glass (34 pt) con contenido de Flutter, anclado arriba o abajo | Tarjeta opaca anclada (28 dp en Android) |
+| `GlassContextMenu` | Menú contextual del sistema con vista previa levantada (`UIContextMenuInteraction`) | Android: menú de M3 donde se pulsó. iOS < 26: `CupertinoContextMenu` |
+| `GlassTextField` (`.secure`, `.multiline`) / `GlassTokenField` | Campo de 12 pt de radio, ≥ 44 pt, con ⓧ; seguro; editor; fichas del acento (en Flutter: un campo nativo pelea con el teclado) | `TextField` relleno de M3 (con el ojo en el seguro) e `InputChip` |
+| `GlassListSection` / `GlassListRow` / `GlassDisclosureGroup` | Lista `.insetGrouped` con 26 pt de radio en iOS 26 (10 antes), filas con valor, `>` o ✓, grupo desplegable con chevrón que gira | Tarjeta de M3, `ListTile`, `ExpansionTile` |
+| `GlassWheelPicker` | Rueda de `UIPickerView` (216 pt, filas de 32) | Android: `DropdownMenu` de M3 |
+| `GlassColorWell` | `UIColorWell` con el selector de color del sistema | Círculo con anillo y hoja con la cuadrícula de colores |
+| `GlassButton` / `GlassCloseButton` | `UIButton` `.glass()`, `.prominentGlass()`, `.clearGlass()` con texto y símbolo; la ✕ de vidrio (`role: .close`) | `FilledButton` / tonal de M3; `CupertinoButton` relleno o teñido; ⓧ gris |
+| `GlassBadge` | Globo de 18 pt (99+) o punto | `Badge` de M3 |
+| `GlassScrollEdgeEffect` | `UIScrollEdgeEffect` `.soft` o `.hard`, arriba o abajo, para barras propias | Banda de un color |
+| `GlassTabBar(search:, bottomAccessory:)` | Pestaña de búsqueda (`UISearchTab`) y accesorio de abajo (`tabViewBottomAccessory`), que se mete en línea al recogerse la barra | Una pestaña más que avisa; franja encima de la barra |
 
 Cuándo hay vidrio nativo: `GlassSupport.isNative(context)` (iOS 26+ de verdad,
 con la plataforma del tema en iOS). En pruebas, `GlassSupport.debugNativeOverride`.
@@ -55,6 +100,65 @@ Los menús (`GlassMenuButton`, los de `GlassBarGroup` y `GlassSelectMenu`)
 son en Android los de M3 con `MenuAnchor`. Cada ícono acepta un
 `materialIcon` opcional para Android (por ejemplo, un Material Symbol);
 la pestaña elegida lo lleva relleno, o usa `selectedMaterialIcon`.
+
+## Cobertura de la HIG (iOS 26)
+
+Componentes de la HIG (Components) y de «Adopting Liquid Glass», y la pieza
+del kit que los cubre.
+
+| HIG | Pieza | Nota |
+|---|---|---|
+| Navigation bar con título grande | `GlassAppBar`, `GlassLargeTitleList` | Título de 34 pt que se va al subir; barra sin fondo con `UIScrollEdgeEffect` |
+| Toolbars / grupos de botones | `GlassActionBar`, `GlassBarGroup`, `GlassMenuGroup`, `GlassBarButton` | Cápsula única de 44 pt, 48 pt por botón, 8 pt entre botones |
+| Tab bar (minimizar, búsqueda, accesorio) | `GlassTabBar`, `GlassSidebar` | `search` = `UISearchTab`; `bottomAccessory` en línea al recogerse |
+| Search field | `GlassSearchField`, `GlassTabBar(search:)` | Campo en cápsula en el contenido; la pestaña de búsqueda es nativa |
+| Buttons (glass, glassProminent, clear) | `GlassButton`, `GlassIconButton`, `GlassTextButton`, `GlassFloatingButton` | `UIButton.Configuration` `.glass()` / `.prominentGlass()` / `.clearGlass()` |
+| Close button | `GlassCloseButton` | `xmark` de vidrio |
+| Pull-down buttons / menus | `GlassMenuButton`, menús de `GlassBarGroup` | `UIMenu` con secciones; el botón se oculta mientras el menú está abierto |
+| Pop-up buttons / picker de menú | `GlassSelectMenu` | `changesSelectionAsPrimaryAction` |
+| Context menus con vista previa | `GlassContextMenu` | `UIContextMenuInteraction` |
+| Action sheets / confirmation dialog | `showGlassConfirmation`, `showGlassConfirm` | Globo anclado al botón en iOS 26 |
+| Alerts | `showGlassAlert` | Con campos de texto |
+| Sheets con detents | `showGlassSheet(detents:)`, `showGlassModalSheet`, `GlassSheetBar`, `GlassSheetGrabber` | Flotante de vidrio a media altura, opaca a altura completa; form sheet en iPad |
+| Popovers | `showGlassPopover` | Contenido de Flutter sobre vidrio |
+| Segmented controls | `GlassSegmentedControl` | ≤ 5 segmentos en iPhone |
+| Sliders | `GlassSlider` | Pulgar de vidrio, marcas, valor neutro |
+| Steppers | `GlassStepper` | |
+| Toggles | `GlassSwitch` | Pulgar de vidrio; solo en filas de lista |
+| Pickers (rueda, menú, en línea) | `GlassWheelPicker`, `GlassSelectMenu`, `GlassListRow` + ✓ | |
+| Date / time pickers | `GlassDatePicker(mode:)`, `GlassDateRangeFields`, `showGlassDatePicker` | Compacto con calendario flotante |
+| Color wells | `GlassColorWell` | Selector de color del sistema |
+| Progress indicators | `GlassProgressBar`, `GlassActivityIndicator` | |
+| Page controls | `GlassPageControl` | |
+| Gauges | `GlassGauge` | |
+| Lists and tables / swipe actions | `GlassListSection`, `GlassListRow`, `GlassSwipeActions` | 26 pt de radio en iOS 26 |
+| Disclosure controls | `GlassDisclosureGroup` | |
+| Text fields / secure / editor | `GlassTextField`, `.secure`, `.multiline`, `GlassComposerBar` | |
+| Token fields | `GlassTokenField` | Control de macOS; en iOS, réplica |
+| Labels / badges | `GlassBadge` (los textos son `Text`) | |
+| Scroll edge effects | `GlassScrollEdgeEffect`, `GlassTopEdge` | `.soft` / `.hard` |
+| Materials (Liquid Glass sobre controles propios) | `GlassSurface`, `GlassBottomPanel` | `glassEffect` detrás de un control de Flutter |
+| Morph (`glassEffectID`, `GlassEffectContainer`) | Solo dentro de `GlassMenuGroup` | Ver «Lo que no se puede replicar» |
+| Help / tooltips | `tooltip` de cada botón (lo lee VoiceOver) | En iPhone no hay globos de ayuda |
+
+### Lo que no se puede replicar en Flutter
+
+- **Morph entre piezas** (`glassEffectID`, `glassEffectUnion` entre vistas
+  distintas, un botón que se vuelve menú o popover): cada pieza nativa es
+  una platform view separada, y el sistema solo funde o transforma vidrio
+  dentro de un mismo `GlassEffectContainer`. El kit lo usa dentro de una
+  vista (los botones de `GlassMenuGroup`), no entre widgets de Flutter.
+- **Vidrio sobre contenido de Flutter en tiempo real**: el vidrio nativo
+  refracta lo que hay detrás de la platform view; las piezas dibujadas en
+  Flutter (popover, accesorio) ponen el vidrio como fondo, sin la lente que
+  deforma los bordes de lo que pasa debajo.
+- **Hojas nativas con widgets de Flutter**: `UISheetPresentationController`
+  no puede alojar widgets de Flutter; `showGlassSheet` es una réplica con
+  las medidas del sistema.
+- **Campos de texto nativos**: un `UITextField` dentro de Flutter pelea con
+  el teclado, el foco y el autocorrector; los campos son los de Flutter con
+  las medidas de iOS.
+- **Menús «Liquid Glass» en Android**: no existen; se usa Material 3.
 
 ## Uso
 
@@ -184,7 +288,10 @@ hace `subtree pull`.
 - `glassEffect(_:in:)`: https://developer.apple.com/documentation/swiftui/view/glasseffect(_:in:)
 - `GlassEffectContainer`: https://developer.apple.com/documentation/swiftui/glasseffectcontainer
 - `UIScrollEdgeEffect`: https://developer.apple.com/documentation/uikit/uiscrolledgeeffect
+- Adopting Liquid Glass: https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass
+- HIG, Components: https://developer.apple.com/design/human-interface-guidelines/components
 
 ## Licencia
 
-Privada. Ver [LICENSE](LICENSE).
+Por ahora privada (ver [LICENSE](LICENSE)). Antes de publicarlo en pub.dev
+hay que elegir una licencia abierta: ver [PUBLISHING.md](PUBLISHING.md).

@@ -1,6 +1,7 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
 import 'package:material_expressive_kit/material_expressive_kit.dart';
+
 import 'glass_buttons.dart';
 import 'glass_menu.dart';
 import 'glass_menu_group.dart';
@@ -313,6 +314,62 @@ class GlassTopEdge extends StatelessWidget {
       builder: (context, constraints) => CNScrollEdgeEffect(
         edge: CNScrollEdge.top,
         style: CNScrollEdgeStyle.soft,
+        height: constraints.maxHeight,
+        backgroundColor: color,
+      ),
+    );
+  }
+}
+
+/// El borde de [GlassScrollEdgeEffect].
+enum GlassScrollEdge { top, bottom }
+
+/// El efecto de borde de desplazamiento de iOS 26 para una barra propia
+/// que flota sobre una lista (arriba o abajo).
+///
+/// En iOS 26+ es `UIScrollEdgeEffect` (`CNScrollEdgeEffect`): bajo la
+/// barra, el contenido que pasa por detrás se difumina y se funde con
+/// [color] para que los controles se sigan leyendo; [hard] da la banda
+/// opaca con un borde marcado (`.hard`, para barras con mucho texto), y si
+/// no, la suave (`.soft`). Con Reducir transparencia es una banda opaca.
+/// Antes de iOS 26 y en Android, una banda de [color] (o nada si
+/// [fallbackVisible] es false).
+///
+/// Las barras del kit (`GlassAppBar`, `GlassTabBar`, [GlassTopEdge]) ya lo
+/// llevan; esto es para las barras propias de una app. Va detrás de la
+/// barra, del alto de ella más la zona segura.
+///
+/// HIG (Scroll views): usarlo solo cuando hay controles flotando sobre el
+/// contenido, uno por borde.
+///
+/// https://developer.apple.com/documentation/uikit/uiscrolledgeeffect
+class GlassScrollEdgeEffect extends StatelessWidget {
+  final GlassScrollEdge edge;
+  final Color color;
+  final bool hard;
+  final bool fallbackVisible;
+
+  const GlassScrollEdgeEffect({
+    super.key,
+    required this.color,
+    this.edge = GlassScrollEdge.top,
+    this.hard = false,
+    this.fallbackVisible = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (!GlassSupport.isNative(context)) {
+      return fallbackVisible
+          ? ColoredBox(color: color)
+          : const SizedBox.shrink();
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) => CNScrollEdgeEffect(
+        edge: edge == GlassScrollEdge.top
+            ? CNScrollEdge.top
+            : CNScrollEdge.bottom,
+        style: hard ? CNScrollEdgeStyle.hard : CNScrollEdgeStyle.soft,
         height: constraints.maxHeight,
         backgroundColor: color,
       ),

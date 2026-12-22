@@ -1,5 +1,64 @@
 # Changelog
 
+## 0.11.0
+
+Los componentes de iOS 26 que faltaban, según la HIG (Components) y
+«Adopting Liquid Glass». Cada uno es la vista nativa en iOS 26+ (cuando el
+sistema la dibuja de Liquid Glass) con respaldo de Cupertino antes de iOS 26
+y de Material 3 en Android.
+
+- `GlassSegmentedControl` / `GlassSegment`: `UISegmentedControl` (32 pt),
+  `CupertinoSlidingSegmentedControl`, `SegmentedButton` de M3.
+- `GlassSlider`: `UISlider` con el pulgar de vidrio, pasos, marcas y
+  `neutralValue` de iOS 26; íconos en los extremos. `CupertinoSlider` (con
+  vibración en cada paso) y `Slider` de M3.
+- `GlassStepper`: `UIStepper`; réplica de 94 × 32 pt con repetición al
+  mantener pulsado; en Android, − y + tonales.
+- `GlassPageControl`: `UIPageControl` (sigue y mueve un `PageController`);
+  réplica de puntos de 7 pt; en Android, la píldora del acento.
+- `GlassProgressBar` y `GlassActivityIndicator`: la barra de 4 pt de
+  `UIProgressView` (animada) y la ruedita de 20 / 37 pt, dibujadas en Flutter
+  (no llevan vidrio); `LinearProgressIndicator` / `CircularProgressIndicator`
+  en Android.
+- `GlassGauge` / `GlassGaugeStyle`: el `Gauge` de SwiftUI (anillo, anillo
+  de capacidad, barra y línea) con sus etiquetas; réplica en Flutter.
+- `showGlassAlert` / `GlassAlertAction` / `GlassAlertTextField` /
+  `GlassAlertResult`: `UIAlertController` `.alert` de vidrio con campos de
+  texto; `CupertinoAlertDialog`; `AlertDialog` de M3.
+- `showGlassPopover`: contenido propio en un globo de Liquid Glass anclado a
+  un control, arriba o abajo según el espacio.
+- `GlassContextMenu`: el menú contextual del sistema con la vista previa
+  levantada (`UIContextMenuInteraction`), con las mismas `GlassMenuSection`
+  de los menús; `CupertinoContextMenu`; menú de M3 en el punto pulsado.
+- `GlassTextField` (`.secure`, `.multiline`) y `GlassTokenField`: campo de
+  12 pt de radio con borrar, campo seguro, editor de varias líneas y fichas
+  del acento; `TextField` relleno e `InputChip` de M3.
+- `GlassListSection`, `GlassListRow`, `GlassListAccessory` y
+  `GlassDisclosureGroup`: la lista agrupada (26 pt de radio en iOS 26, 10 pt
+  antes), filas con valor, `>` o ✓, y el grupo que se despliega con el
+  chevrón que gira; tarjetas, `ListTile` y `ExpansionTile` de M3.
+- `GlassWheelPicker`: la rueda de `UIPickerView` (216 pt, filas de 32 pt);
+  `DropdownMenu` de M3.
+- `GlassColorWell` / `showGlassColorGrid`: `UIColorWell` con el selector de
+  color del sistema; respaldo con la cuadrícula de colores.
+- `GlassDatePicker(mode:)` / `GlassDatePickerMode`: también hora, y día y
+  hora (`showTimePicker` en Android).
+- `GlassButton` / `GlassButtonStyle`: botón con texto y SF Symbol en
+  `.glass()`, `.prominentGlass()` o `.clearGlass()`.
+- `GlassCloseButton`: la ✕ de vidrio de iOS 26 (`Button(role: .close)`).
+- `GlassBadge`: el globo con número o punto.
+- `GlassScrollEdgeEffect` / `GlassScrollEdge`: `UIScrollEdgeEffect`
+  (`.soft` o `.hard`, arriba o abajo) para barras propias.
+- `GlassTabBar`: `search` (`GlassTabSearch`, la pestaña de búsqueda de
+  iOS 26, `UISearchTab`) y `bottomAccessory` (el accesorio de abajo,
+  `tabViewBottomAccessory`, que se mete en línea al recogerse la barra).
+- `showGlassSheet(detents:)`: las alturas de la hoja (`.medium()`,
+  `.large()` o fracciones); `GlassSheetMetrics.large`.
+- Preparación para pub.dev: `pubspec` con `homepage`, `repository`,
+  `issue_tracker`, `topics` y `platforms`; `cupertino_native_better`
+  acepta los parches de 2.24.x. Sigue `publish_to: none` (ver
+  `PUBLISHING.md`).
+
 ## 0.10.0
 
 - `GlassSwitch`: el interruptor de iOS 26. En iOS 26+ es el `UISwitch` del

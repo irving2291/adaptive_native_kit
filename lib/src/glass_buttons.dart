@@ -1,6 +1,8 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:material_expressive_kit/material_expressive_kit.dart';
+
 import 'glass_bar_group.dart';
 import 'glass_menu_group.dart';
 import 'glass_support.dart';
@@ -337,6 +339,299 @@ class GlassBarButton extends StatelessWidget {
         backgroundColor: context.glassColors.badge,
         child: Icon(icon, size: 22, color: ink),
       ),
+    );
+  }
+}
+
+/// El estilo de [GlassButton] (los de `UIButton.Configuration` de iOS 26).
+enum GlassButtonStyle {
+  /// `.glass()`: vidrio normal (`.glass` en SwiftUI).
+  glass,
+
+  /// `.prominentGlass()`: vidrio teñido del acento, la acción principal
+  /// (`.glassProminent`). Apple pide una o dos por vista.
+  prominent,
+
+  /// `.clearGlass()`: vidrio más transparente, sobre fotos o video.
+  clear,
+}
+
+/// Un botón con texto (y SF Symbol opcional) de la capa de controles:
+/// «Continuar», «Añadir a la lista».
+///
+/// En iOS 26+ es un `UIButton` con la configuración de vidrio de [style]
+/// (`CNButton`): una cápsula de 44 pt de alto del ancho de su texto, que
+/// reacciona al toque con el brillo del vidrio. Antes de iOS 26, el botón
+/// relleno (prominente) o gris de Cupertino. En Android, `FilledButton` o
+/// `FilledButton.tonal` de Material 3, con su ícono.
+///
+/// Para solo «Listo» en una hoja está [GlassTextButton]; para solo un
+/// ícono, [GlassIconButton].
+///
+/// HIG: «Keep the number of prominent buttons to one or two per view»; no
+/// hacer prominente una acción destructiva.
+///
+/// https://developer.apple.com/design/human-interface-guidelines/buttons
+/// https://developer.apple.com/documentation/uikit/uibutton/configuration-swift.struct/glass()
+class GlassButton extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+  final GlassButtonStyle style;
+
+  /// El SF Symbol antes del texto (iOS 26+).
+  final String? sfSymbol;
+
+  /// El ícono del respaldo y de Android.
+  final IconData? icon;
+
+  /// En Android, en vez de [icon]: un Material Symbol.
+  final IconData? materialIcon;
+
+  /// Todo el ancho disponible en vez del ancho del texto.
+  final bool expand;
+
+  const GlassButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.style = GlassButtonStyle.glass,
+    this.sfSymbol,
+    this.icon,
+    this.materialIcon,
+    this.expand = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.glassColors;
+    final prominent = style == GlassButtonStyle.prominent;
+    if (GlassSupport.isNative(context)) {
+      final text = TextPainter(
+        text: TextSpan(
+          text: label,
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: prominent ? FontWeight.w600 : FontWeight.w500,
+          ),
+        ),
+        maxLines: 1,
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final symbol = sfSymbol == null ? 0.0 : 22 + 6;
+      final natural = (text.width + symbol + 40).ceilToDouble().clamp(
+        kGlassButtonSize,
+        double.infinity,
+      );
+      text.dispose();
+      Widget button(double width) => SizedBox(
+        width: width,
+        height: kGlassButtonSize,
+        child: CNButton(
+          label: label,
+          icon: sfSymbol == null ? null : CNSymbol(sfSymbol!, size: 17),
+          onPressed: onPressed,
+          enabled: onPressed != null,
+          semanticLabel: label,
+          tint: prominent ? colors.accent : null,
+          config: CNButtonConfig(
+            style: switch (style) {
+              GlassButtonStyle.glass => CNButtonStyle.glass,
+              GlassButtonStyle.prominent => CNButtonStyle.prominentGlass,
+              GlassButtonStyle.clear => CNButtonStyle.clearGlass,
+            },
+            width: width,
+            minHeight: kGlassButtonSize,
+          ),
+        ),
+      );
+      if (!expand) return button(natural);
+      return LayoutBuilder(
+        builder: (context, c) =>
+            button(c.hasBoundedWidth ? c.maxWidth : natural),
+      );
+    }
+    final iconData = GlassSupport.usesMaterial(context)
+        ? materialIcon ?? icon
+        : icon;
+    final child = iconData == null
+        ? Text(label)
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(iconData, size: 18),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label)),
+            ],
+          );
+    final Widget b;
+    if (GlassSupport.usesMaterial(context)) {
+      b = prominent
+          ? FilledButton(onPressed: onPressed, child: child)
+          : FilledButton.tonal(onPressed: onPressed, child: child);
+    } else {
+      b = prominent
+          ? CupertinoButton.filled(
+              onPressed: onPressed,
+              color: colors.accent,
+              borderRadius: BorderRadius.circular(kGlassButtonSize / 2),
+              minimumSize: const Size(kGlassButtonSize, kGlassButtonSize),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  color: colors.onAccent,
+                  fontWeight: FontWeight.w600,
+                ),
+                child: IconTheme.merge(
+                  data: IconThemeData(color: colors.onAccent),
+                  child: child,
+                ),
+              ),
+            )
+          : CupertinoButton.tinted(
+              onPressed: onPressed,
+              borderRadius: BorderRadius.circular(kGlassButtonSize / 2),
+              minimumSize: const Size(kGlassButtonSize, kGlassButtonSize),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: child,
+            );
+    }
+    return expand ? SizedBox(width: double.infinity, child: b) : b;
+  }
+}
+
+/// El botón de cerrar de iOS 26 (`Button(role: .close)`): la ✕ en un
+/// círculo de vidrio de 44 pt, arriba de una hoja o de una vista modal.
+///
+/// En iOS 26+ es un [GlassIconButton] con `xmark`. Antes de iOS 26, el
+/// círculo gris con la ✕ (`xmark.circle.fill`) de las hojas de iOS. En
+/// Android, el `IconButton` de cerrar de Material 3. Sin [onPressed],
+/// cierra la ruta (`Navigator.maybePop`).
+///
+/// https://developer.apple.com/documentation/swiftui/buttonrole/close
+class GlassCloseButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+
+  /// Lo que lee VoiceOver (null: «Cerrar» del idioma de la app).
+  final String? tooltip;
+
+  const GlassCloseButton({super.key, this.onPressed, this.tooltip});
+
+  @override
+  Widget build(BuildContext context) {
+    final label =
+        tooltip ?? MaterialLocalizations.of(context).closeButtonTooltip;
+    void close() =>
+        onPressed != null ? onPressed!() : Navigator.of(context).maybePop();
+    if (GlassSupport.isNative(context)) {
+      return GlassIconButton(
+        icon: Icons.close,
+        sfSymbol: 'xmark',
+        tooltip: label,
+        onPressed: close,
+      );
+    }
+    if (GlassSupport.usesMaterial(context)) {
+      return IconButton(
+        key: const Key('glass-close'),
+        tooltip: label,
+        onPressed: close,
+        icon: const Icon(Icons.close),
+      );
+    }
+    return Semantics(
+      button: true,
+      label: label,
+      child: CupertinoButton(
+        key: const Key('glass-close'),
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(kGlassButtonSize, kGlassButtonSize),
+        onPressed: close,
+        child: Icon(
+          CupertinoIcons.xmark_circle_fill,
+          size: 30,
+          color: CupertinoColors.systemGrey3.resolveFrom(context),
+        ),
+      ),
+    );
+  }
+}
+
+/// Un globo con un número (o un punto) sobre un ícono o al final de una
+/// fila: lo que espera.
+///
+/// En iOS, el globo rojo del sistema (o [LiquidGlassThemeData.badgeColor]):
+/// 18 pt de alto, cápsula, texto blanco de 13 pt, «99+» desde 100; con
+/// [count] 0 no se ve. En Android, el `Badge` de Material 3 (16 dp; un punto
+/// de 6 dp con [dot]).
+///
+/// https://developer.apple.com/documentation/uikit/uitabbaritem/badgevalue
+/// https://m3.material.io/components/badges/overview
+class GlassBadge extends StatelessWidget {
+  final int count;
+
+  /// Un punto sin número.
+  final bool dot;
+
+  /// Sobre qué va (null: el globo solo, para el final de una fila).
+  final Widget? child;
+  final Color? color;
+
+  const GlassBadge({
+    super.key,
+    this.count = 0,
+    this.dot = false,
+    this.child,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = dot || count > 0;
+    final bg = color ?? context.glassColors.badge;
+    final text = count > 99 ? '99+' : '$count';
+    if (GlassSupport.usesMaterial(context)) {
+      return Badge(
+        isLabelVisible: visible,
+        backgroundColor: bg,
+        label: dot ? null : Text(text),
+        child: child,
+      );
+    }
+    final bubble = dot
+        ? Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+          )
+        : Container(
+            constraints: const BoxConstraints(minWidth: 18),
+            height: 18,
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            alignment: Alignment.center,
+            decoration: ShapeDecoration(
+              color: bg,
+              shape: const StadiumBorder(),
+            ),
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: Color(0xFFFFFFFF),
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                height: 1.1,
+              ),
+            ),
+          );
+    final c = child;
+    if (c == null) return visible ? bubble : const SizedBox.shrink();
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        c,
+        if (visible)
+          PositionedDirectional(top: -6, end: dot ? -2 : -9, child: bubble),
+      ],
     );
   }
 }

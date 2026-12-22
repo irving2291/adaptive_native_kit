@@ -235,7 +235,7 @@ void main() {
     await _flush(tester);
   });
 
-  // Un bug real (Hermes 1.3.1+35 a +40): el estado iba en un `Align`, que
+  // Un bug real (visto en una app): el estado iba en un `Align`, que
   // dentro de `bottomNavigationBar` (alto suelto hasta toda la pantalla) se
   // estiraba a la pantalla entera. La barra se comía el cuerpo, que quedaba
   // vacío, y los botones flotaban a media pantalla.

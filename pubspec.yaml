@@ -1,25 +1,41 @@
 name: liquid_glass_kit
 description: >-
-  Liquid Glass components for Flutter. Native on iOS 26+ (tab bar, glass
-  buttons and grouped buttons, menus with sections, sheets, large titles,
-  floating composer), with Flutter fallbacks for earlier iOS and Android.
-version: 0.10.0
+  iOS 26 Liquid Glass components for Flutter: native UIKit/SwiftUI views on
+  iOS 26+, Cupertino fallbacks on older iOS and Material 3 on Android.
+version: 0.11.0
+# Sin publicar todavía: falta decidir la licencia y el nombre (en pub.dev
+# «liquid_glass_kit» ya es de otro autor) y publicar material_expressive_kit
+# (pub.dev no acepta dependencias por git). Ver PUBLISHING.md.
 publish_to: none
+homepage: https://github.com/irving2291/liquid_glass_kit
 repository: https://github.com/irving2291/liquid_glass_kit
+issue_tracker: https://github.com/irving2291/liquid_glass_kit/issues
+topics:
+  - liquid-glass
+  - cupertino
+  - ios
+  - widgets
+  - ui
 
 environment:
   sdk: ^3.10.0
   flutter: ">=3.38.0"
 
+platforms:
+  ios:
+  android:
+
 dependencies:
   flutter:
     sdk: flutter
   # The native controls (UITabBar, UIButton .glass(), glassEffect,
-  # UIScrollEdgeEffect). Pinned: the kit wraps its API closely.
-  cupertino_native_better: 2.24.2
+  # UIScrollEdgeEffect, UISlider, UISegmentedControl...). Patch versions only:
+  # the kit wraps its API closely.
+  cupertino_native_better: ">=2.24.2 <2.25.0"
   # La mitad de Android: en Android cada pieza usa la de Material 3 de
   # este paquete en lugar de su respaldo propio (iOS anterior a 26 sigue
-  # con el respaldo de siempre). Repo privado, con tag.
+  # con el respaldo de siempre). Repo privado, con tag. Para pub.dev tiene
+  # que publicarse antes (pub.dev no admite dependencias por git).
   material_expressive_kit:
     git:
       url: https://github.com/irving2291/material_expressive_kit.git

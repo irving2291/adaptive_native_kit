@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_kit/liquid_glass_kit.dart';
 
+import 'catalog.dart';
+
 void main() => runApp(const ExampleApp());
 
 /// Muestra todas las piezas del kit. En un iPhone con iOS 26+ son vidrio
@@ -60,8 +62,8 @@ class _HomeState extends State<_Home> {
     ),
   ];
 
-  void _toast(String text) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(text)));
+  void _toast(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
   @override
   Widget build(BuildContext context) {
@@ -72,46 +74,53 @@ class _HomeState extends State<_Home> {
         actions: [
           // Botones unidos en una cápsula; el último abre un menú con
           // secciones dentro de la misma cápsula (GlassMenuGroup).
-          GlassBarGroup(items: [
-            GlassBarItem(
-              icon: Icons.call_outlined,
-              sfSymbol: 'phone',
-              tooltip: 'Llamar',
-              onPressed: () => _toast('Llamar'),
-            ),
-            GlassBarItem(
-              icon: Icons.more_horiz,
-              sfSymbol: 'ellipsis',
-              tooltip: 'Más',
-              onPressed: null,
-              sections: const [
-                GlassMenuSection(title: 'Elemento', items: [
-                  GlassMenuItem(
-                    value: 'pin',
-                    label: 'Fijar',
-                    sfSymbol: 'pin',
-                    icon: Icons.push_pin_outlined,
+          GlassBarGroup(
+            items: [
+              GlassBarItem(
+                icon: Icons.call_outlined,
+                sfSymbol: 'phone',
+                tooltip: 'Llamar',
+                onPressed: () => _toast('Llamar'),
+              ),
+              GlassBarItem(
+                icon: Icons.more_horiz,
+                sfSymbol: 'ellipsis',
+                tooltip: 'Más',
+                onPressed: null,
+                sections: const [
+                  GlassMenuSection(
+                    title: 'Elemento',
+                    items: [
+                      GlassMenuItem(
+                        value: 'pin',
+                        label: 'Fijar',
+                        sfSymbol: 'pin',
+                        icon: Icons.push_pin_outlined,
+                      ),
+                      GlassMenuItem(
+                        value: 'share',
+                        label: 'Compartir',
+                        sfSymbol: 'square.and.arrow.up',
+                        icon: Icons.ios_share,
+                      ),
+                    ],
                   ),
-                  GlassMenuItem(
-                    value: 'share',
-                    label: 'Compartir',
-                    sfSymbol: 'square.and.arrow.up',
-                    icon: Icons.ios_share,
+                  GlassMenuSection(
+                    items: [
+                      GlassMenuItem(
+                        value: 'delete',
+                        label: 'Borrar',
+                        sfSymbol: 'trash',
+                        icon: Icons.delete_outline,
+                        destructive: true,
+                      ),
+                    ],
                   ),
-                ]),
-                GlassMenuSection(items: [
-                  GlassMenuItem(
-                    value: 'delete',
-                    label: 'Borrar',
-                    sfSymbol: 'trash',
-                    icon: Icons.delete_outline,
-                    destructive: true,
-                  ),
-                ]),
-              ],
-              onSectionSelected: _toast,
-            ),
-          ]),
+                ],
+                onSectionSelected: _toast,
+              ),
+            ],
+          ),
         ],
         child: switch (_tab) {
           1 => _Pieces(onToast: _toast),
@@ -185,75 +194,98 @@ class _PiecesState extends State<_Pieces> {
             actions: GlassBarActions.of(context),
             header: Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Row(children: [
-                Expanded(
-                  child: GlassSearchField(controller: _search, hint: 'Buscar'),
-                ),
-                const SizedBox(width: 8),
-                GlassIconButton(
-                  icon: Icons.add,
-                  sfSymbol: 'plus',
-                  tooltip: 'Nuevo',
-                  prominent: true,
-                  onPressed: () => toast('Nuevo'),
-                ),
-              ]),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: GlassSearchField(
+                      controller: _search,
+                      hint: 'Buscar',
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GlassIconButton(
+                    icon: Icons.add,
+                    sfSymbol: 'plus',
+                    tooltip: 'Nuevo',
+                    prominent: true,
+                    onPressed: () => toast('Nuevo'),
+                  ),
+                ],
+              ),
             ),
             padding: EdgeInsets.only(bottom: bottom + 16),
-            itemCount: 8,
+            itemCount: 9,
             itemBuilder: (context, i) => switch (i) {
+              8 => ListTile(
+                key: const Key('example-catalog'),
+                title: const Text('Todos los controles de iOS 26'),
+                subtitle: const Text(
+                  'Segmentado, slider, stepper, progreso, alerta, popover, '
+                  'menú contextual, campos, listas, selectores…',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CatalogDemo(onToast: toast),
+                  ),
+                ),
+              ),
               7 => ListTile(
-                  title: const Text('Switch, confirmación y fecha'),
-                  subtitle: const Text('GlassSwitch, showGlassConfirm, GlassDateRangeFields'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => _ControlsDemo(onToast: toast),
-                    ),
+                title: const Text('Switch, confirmación y fecha'),
+                subtitle: const Text(
+                  'GlassSwitch, showGlassConfirm, GlassDateRangeFields',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => _ControlsDemo(onToast: toast),
                   ),
                 ),
+              ),
               6 => ListTile(
-                  title: const Text('Deslizar para quitar'),
-                  subtitle: const Text('GlassSwipeActions, a los dos lados'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => _SwipeDemo(onToast: toast),
-                    ),
+                title: const Text('Deslizar para quitar'),
+                subtitle: const Text('GlassSwipeActions, a los dos lados'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => _SwipeDemo(onToast: toast),
                   ),
                 ),
+              ),
               3 => ListTile(
-                  title: const Text('Pantalla de detalle'),
-                  subtitle: const Text('GlassAppBar y GlassActionBar'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => _Detail(onToast: toast),
-                    ),
+                title: const Text('Pantalla de detalle'),
+                subtitle: const Text('GlassAppBar y GlassActionBar'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => _Detail(onToast: toast),
                   ),
                 ),
+              ),
               0 => ListTile(
-                  title: const Text('Hoja (page sheet / form sheet)'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => showGlassSheet(
-                    context: context,
-                    title: 'Hoja',
-                    doneLabel: 'Listo',
-                    builder: (context, controller) => ListView.builder(
-                      controller: controller,
-                      itemCount: 30,
-                      itemBuilder: (_, i) => ListTile(title: Text('Opción $i')),
-                    ),
+                title: const Text('Hoja (page sheet / form sheet)'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => showGlassSheet(
+                  context: context,
+                  title: 'Hoja',
+                  doneLabel: 'Listo',
+                  builder: (context, controller) => ListView.builder(
+                    controller: controller,
+                    itemCount: 30,
+                    itemBuilder: (_, i) => ListTile(title: Text('Opción $i')),
                   ),
                 ),
+              ),
               1 => ListTile(
-                  title: const Text('Menú desplegable'),
-                  trailing: GlassMenuButton(
-                    icon: Icons.more_horiz,
-                    sfSymbol: 'ellipsis.circle',
-                    tooltip: 'Opciones',
-                    sections: const [
-                      GlassMenuSection(title: 'Ordenar', items: [
+                title: const Text('Menú desplegable'),
+                trailing: GlassMenuButton(
+                  icon: Icons.more_horiz,
+                  sfSymbol: 'ellipsis.circle',
+                  tooltip: 'Opciones',
+                  sections: const [
+                    GlassMenuSection(
+                      title: 'Ordenar',
+                      items: [
                         GlassMenuItem(
                           value: 'date',
                           label: 'Por fecha',
@@ -266,58 +298,60 @@ class _PiecesState extends State<_Pieces> {
                           sfSymbol: 'textformat',
                           icon: Icons.sort_by_alpha,
                         ),
-                      ]),
-                    ],
-                    onSelected: toast,
-                  ),
+                      ],
+                    ),
+                  ],
+                  onSelected: toast,
                 ),
+              ),
               2 => ListTile(
-                  title: const Text('Botón flotante'),
-                  trailing: GlassFloatingButton(
-                    icon: Icons.keyboard_arrow_down,
-                    sfSymbol: 'chevron.down',
-                    tooltip: 'Bajar',
-                    badge: 2,
-                    onPressed: () => toast('Bajar'),
-                  ),
+                title: const Text('Botón flotante'),
+                trailing: GlassFloatingButton(
+                  icon: Icons.keyboard_arrow_down,
+                  sfSymbol: 'chevron.down',
+                  tooltip: 'Bajar',
+                  badge: 2,
+                  onPressed: () => toast('Bajar'),
                 ),
+              ),
               4 => ListTile(
-                  title: const Text('Tema'),
-                  trailing: GlassSelectMenu<String>.options(
-                    value: _theme,
-                    semanticLabel: 'Tema',
-                    options: const [
-                      GlassSelectOption(
-                        value: 'system',
-                        label: 'Automática',
-                        sfSymbol: 'circle.lefthalf.filled',
-                        icon: Icons.brightness_auto,
-                      ),
-                      GlassSelectOption(
-                        value: 'light',
-                        label: 'Clara',
-                        sfSymbol: 'sun.max',
-                        icon: Icons.light_mode,
-                      ),
-                      GlassSelectOption(
-                        value: 'dark',
-                        label: 'Oscura',
-                        sfSymbol: 'moon',
-                        icon: Icons.dark_mode,
-                      ),
-                    ],
-                    onChanged: (v) => setState(() => _theme = v),
-                  ),
+                title: const Text('Tema'),
+                trailing: GlassSelectMenu<String>.options(
+                  value: _theme,
+                  semanticLabel: 'Tema',
+                  options: const [
+                    GlassSelectOption(
+                      value: 'system',
+                      label: 'Automática',
+                      sfSymbol: 'circle.lefthalf.filled',
+                      icon: Icons.brightness_auto,
+                    ),
+                    GlassSelectOption(
+                      value: 'light',
+                      label: 'Clara',
+                      sfSymbol: 'sun.max',
+                      icon: Icons.light_mode,
+                    ),
+                    GlassSelectOption(
+                      value: 'dark',
+                      label: 'Oscura',
+                      sfSymbol: 'moon',
+                      icon: Icons.dark_mode,
+                    ),
+                  ],
+                  onChanged: (v) => setState(() => _theme = v),
                 ),
+              ),
               _ => ListTile(
-                  title: const Text('La barra de escribir flota abajo'),
-                  subtitle: const Text('Adjuntar: menú sin vidrio propio'),
-                  trailing: GlassMenuButton.plain(
-                    icon: Icons.attach_file,
-                    sfSymbol: 'paperclip',
-                    tooltip: 'Adjuntar',
-                    sections: const [
-                      GlassMenuSection(items: [
+                title: const Text('La barra de escribir flota abajo'),
+                subtitle: const Text('Adjuntar: menú sin vidrio propio'),
+                trailing: GlassMenuButton.plain(
+                  icon: Icons.attach_file,
+                  sfSymbol: 'paperclip',
+                  tooltip: 'Adjuntar',
+                  sections: const [
+                    GlassMenuSection(
+                      items: [
                         GlassMenuItem(
                           value: 'Galería',
                           label: 'Galería',
@@ -336,11 +370,12 @@ class _PiecesState extends State<_Pieces> {
                           sfSymbol: 'doc',
                           icon: Icons.description_outlined,
                         ),
-                      ]),
-                    ],
-                    onSelected: toast,
-                  ),
+                      ],
+                    ),
+                  ],
+                  onSelected: toast,
                 ),
+              ),
             },
           ),
         ),
@@ -405,21 +440,23 @@ class _Detail extends StatelessWidget {
             tooltip: 'Más',
             onPressed: null,
             sections: const [
-              GlassMenuSection(items: [
-                GlassMenuItem(
-                  value: 'duplicate',
-                  label: 'Duplicar',
-                  sfSymbol: 'plus.square.on.square',
-                  icon: Icons.copy,
-                ),
-                GlassMenuItem(
-                  value: 'delete',
-                  label: 'Borrar',
-                  sfSymbol: 'trash',
-                  icon: Icons.delete_outline,
-                  destructive: true,
-                ),
-              ]),
+              GlassMenuSection(
+                items: [
+                  GlassMenuItem(
+                    value: 'duplicate',
+                    label: 'Duplicar',
+                    sfSymbol: 'plus.square.on.square',
+                    icon: Icons.copy,
+                  ),
+                  GlassMenuItem(
+                    value: 'delete',
+                    label: 'Borrar',
+                    sfSymbol: 'trash',
+                    icon: Icons.delete_outline,
+                    destructive: true,
+                  ),
+                ],
+              ),
             ],
             onSectionSelected: onToast,
           ),
@@ -432,7 +469,10 @@ class _Detail extends StatelessWidget {
       bottomNavigationBar: GlassActionBar(
         status: const Text('Guardado'),
         actions: [
-          GlassActionBarButton(label: 'Guardar', onPressed: () => onToast('Guardar')),
+          GlassActionBarButton(
+            label: 'Guardar',
+            onPressed: () => onToast('Guardar'),
+          ),
           GlassActionBarButton(
             label: 'Publicar',
             prominent: true,
@@ -559,7 +599,9 @@ class _ControlsDemoState extends State<_ControlsDemo> {
   bool _faceId = true;
   bool _mail = false;
   late DateTimeRange _range = DateTimeRange(
-    start: DateUtils.dateOnly(DateTime.now()).subtract(const Duration(days: 29)),
+    start: DateUtils.dateOnly(
+      DateTime.now(),
+    ).subtract(const Duration(days: 29)),
     end: DateUtils.dateOnly(DateTime.now()),
   );
 

@@ -5,6 +5,7 @@ import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
+
 import 'glass_buttons.dart';
 import 'glass_support.dart';
 import 'glass_surface.dart';
@@ -128,6 +129,10 @@ abstract final class GlassSheetMetrics {
   /// La altura «medium» (`.medium()`): la mitad de la pantalla.
   static const double medium = 0.5;
 
+  /// La altura «large» (`.large()`): la pantalla completa (menos la barra
+  /// de estado).
+  static const double large = 1.0;
+
   /// La hoja flotante del iPad (`.formSheet`): 540 × 620 pt.
   static const Size formSheet = Size(540, 620);
 
@@ -148,6 +153,11 @@ abstract final class GlassSheetMetrics {
 /// tamaño regular. Android: la hoja de abajo de Material 3 con su
 /// agarradera, que también se arrastra.
 ///
+/// [detents] son las alturas (fracción de la pantalla, como los `detents`
+/// de `UISheetPresentationController`): abre en la primera y se pega a las
+/// demás al soltar; por defecto `.medium()` y `.large()`. Solo `.large()`:
+/// `[GlassSheetMetrics.large]`. En el iPad (hoja flotante) no aplican.
+///
 /// [builder] recibe el `ScrollController` que tiene que usar la lista de la
 /// hoja: así arrastrar la lista hacia abajo desde arriba baja la hoja, como
 /// en iOS.
@@ -165,7 +175,18 @@ Future<T?> showGlassSheet<T>({
   required Widget Function(BuildContext context, ScrollController controller)
   builder,
   Widget? trailing,
+  List<double> detents = const [
+    GlassSheetMetrics.medium,
+    GlassSheetMetrics.large,
+  ],
 }) {
+  assert(detents.isNotEmpty);
+  assert(detents.every((d) => d > 0.25 && d <= 1));
+  final top = detents.reduce(math.max);
+  final snaps = [
+    for (final d in detents)
+      if (d < top) d,
+  ]..sort();
   final platform = Theme.of(context).platform;
   final regular =
       MediaQuery.sizeOf(context).shortestSide >= GlassSheetMetrics.regularWidth;
@@ -211,11 +232,11 @@ Future<T?> showGlassSheet<T>({
     builder: (ctx) => _SheetSize(
       builder: (size) => DraggableScrollableSheet(
         expand: false,
-        initialChildSize: GlassSheetMetrics.medium,
+        initialChildSize: detents.first,
         minChildSize: 0.25,
-        maxChildSize: 1,
+        maxChildSize: top,
         snap: true,
-        snapSizes: const [GlassSheetMetrics.medium],
+        snapSizes: snaps,
         builder: (ctx, controller) => ios
             ? _PageSheet(
                 title: title,

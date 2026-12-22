@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'glass_anchored_card.dart';
 import 'glass_support.dart';
 import 'glass_theme.dart';
 
@@ -263,27 +264,44 @@ Rect? glassAnchorRect(BuildContext? context) {
 // Fecha
 // ---------------------------------------------------------------------------
 
-/// Elegir un día con la cápsula de iOS 26.
+/// Qué elige [GlassDatePicker] (`UIDatePicker.Mode`).
+enum GlassDatePickerMode {
+  /// Un día (sin hora).
+  date,
+
+  /// Una hora del día (horas y minutos); el día de `value` se conserva.
+  time,
+
+  /// Un día y una hora.
+  dateAndTime,
+}
+
+/// Elegir un día, una hora o los dos con la cápsula de iOS 26.
 ///
 /// En iOS es el `UIDatePicker` compacto del sistema (`CNDatePicker`): una
-/// cápsula gris con la fecha; al tocarla, el calendario sale en una tarjeta
-/// flotante de Liquid Glass anclada a ella (no una hoja), con mes y año y un
-/// chevrón para cambiar a la rueda de mes y año, flechas de mes, los días de
-/// la semana del idioma de la app y el día elegido en un círculo del acento.
-/// Antes de iOS 26, la cápsula abre la rueda de Cupertino. En Android, una
-/// cápsula tonal de Material 3 que abre el calendario de Material
-/// (`showDatePicker`).
+/// cápsula gris con la fecha (o la hora); al tocarla, el calendario sale en
+/// una tarjeta flotante de Liquid Glass anclada a ella (no una hoja), con
+/// mes y año y un chevrón para cambiar a la rueda de mes y año, flechas de
+/// mes, los días de la semana del idioma de la app y el día elegido en un
+/// círculo del acento; la hora abre la rueda de horas y minutos en la misma
+/// tarjeta. Antes de iOS 26, la cápsula abre la rueda de Cupertino. En
+/// Android, una cápsula tonal de Material 3 que abre el calendario
+/// (`showDatePicker`) o el reloj (`showTimePicker`) de Material.
 ///
+/// Con [GlassDatePickerMode.date] (por defecto) devuelve el día sin hora.
 /// Para un rango («Desde» / «Hasta»), [GlassDateRangeFields].
 ///
 /// https://developer.apple.com/design/human-interface-guidelines/pickers
 /// https://developer.apple.com/documentation/uikit/uidatepickerstyle/compact
 class GlassDatePicker extends StatelessWidget {
-  /// El día elegido.
+  /// El día (y la hora) elegidos.
   final DateTime value;
   final ValueChanged<DateTime>? onChanged;
   final DateTime? firstDate;
   final DateTime? lastDate;
+
+  /// Día, hora o los dos.
+  final GlassDatePickerMode mode;
 
   /// El nombre para VoiceOver y TalkBack (por ejemplo «Desde»).
   final String? semanticLabel;
@@ -294,18 +312,28 @@ class GlassDatePicker extends StatelessWidget {
     required this.onChanged,
     this.firstDate,
     this.lastDate,
+    this.mode = GlassDatePickerMode.date,
     this.semanticLabel,
   });
 
-  DateTime get _first => DateUtils.dateOnly(firstDate ?? DateTime(2000));
-  DateTime get _last => DateUtils.dateOnly(lastDate ?? DateTime(2100));
+  bool get _dateOnly => mode == GlassDatePickerMode.date;
+
+  DateTime get _first => _dateOnly
+      ? DateUtils.dateOnly(firstDate ?? DateTime(2000))
+      : firstDate ?? DateTime(2000);
+  DateTime get _last => _dateOnly
+      ? DateUtils.dateOnly(lastDate ?? DateTime(2100))
+      : lastDate ?? DateTime(2100, 12, 31, 23, 59);
 
   DateTime get _clamped {
-    final d = DateUtils.dateOnly(value);
+    final d = _dateOnly ? DateUtils.dateOnly(value) : value;
+    if (mode == GlassDatePickerMode.time) return d;
     if (d.isBefore(_first)) return _first;
     if (d.isAfter(_last)) return _last;
     return d;
   }
+
+  DateTime _out(DateTime d) => _dateOnly ? DateUtils.dateOnly(d) : d;
 
   @override
   Widget build(BuildContext context) {
@@ -315,31 +343,38 @@ class GlassDatePicker extends StatelessWidget {
         value: _clamped,
         first: _first,
         last: _last,
+        mode: mode,
         onChanged: onChanged,
         semanticLabel: semanticLabel,
       );
     }
+    final time = mode == GlassDatePickerMode.time;
     return CNDatePicker(
       value: _clamped,
-      mode: CNDatePickerMode.date,
+      mode: switch (mode) {
+        GlassDatePickerMode.date => CNDatePickerMode.date,
+        GlassDatePickerMode.time => CNDatePickerMode.time,
+        GlassDatePickerMode.dateAndTime => CNDatePickerMode.dateAndTime,
+      },
       style: CNDatePickerStyle.compact,
-      minimumDate: _first,
-      maximumDate: _last,
+      minimumDate: time ? null : _first,
+      maximumDate: time ? null : _last,
       tint: context.glassColors.accent,
       enabled: onChanged != null,
       locale: Localizations.maybeLocaleOf(context),
       semanticLabel: semanticLabel,
-      onChanged: (d) => onChanged?.call(DateUtils.dateOnly(d)),
+      onChanged: (d) => onChanged?.call(_out(d)),
     );
   }
 }
 
-/// La cápsula de Android: la fecha en una cápsula tonal que abre el
-/// calendario de Material.
+/// La cápsula de Android: la fecha (o la hora) en una cápsula tonal que
+/// abre el calendario o el reloj de Material.
 class _MaterialDatePill extends StatelessWidget {
   final DateTime value;
   final DateTime first;
   final DateTime last;
+  final GlassDatePickerMode mode;
   final ValueChanged<DateTime>? onChanged;
   final String? semanticLabel;
 
@@ -347,13 +382,51 @@ class _MaterialDatePill extends StatelessWidget {
     required this.value,
     required this.first,
     required this.last,
+    required this.mode,
     required this.onChanged,
     required this.semanticLabel,
   });
 
+  Future<DateTime?> _pick(BuildContext context) async {
+    var result = value;
+    if (mode != GlassDatePickerMode.time) {
+      final day = await showDatePicker(
+        context: context,
+        initialDate: value,
+        firstDate: first,
+        lastDate: last,
+      );
+      if (day == null) return null;
+      result = DateTime(day.year, day.month, day.day, value.hour, value.minute);
+      if (mode == GlassDatePickerMode.date) return DateUtils.dateOnly(day);
+    }
+    if (!context.mounted) return null;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(value),
+    );
+    if (time == null) return null;
+    return DateTime(
+      result.year,
+      result.month,
+      result.day,
+      time.hour,
+      time.minute,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final text = MaterialLocalizations.of(context).formatMediumDate(value);
+    final l = MaterialLocalizations.of(context);
+    final clock = l.formatTimeOfDay(
+      TimeOfDay.fromDateTime(value),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+    final text = switch (mode) {
+      GlassDatePickerMode.date => l.formatMediumDate(value),
+      GlassDatePickerMode.time => clock,
+      GlassDatePickerMode.dateAndTime => '${l.formatMediumDate(value)} $clock',
+    };
     final onChanged = this.onChanged;
     return Semantics(
       label: semanticLabel,
@@ -367,15 +440,10 @@ class _MaterialDatePill extends StatelessWidget {
         onPressed: onChanged == null
             ? null
             : () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: value,
-                  firstDate: first,
-                  lastDate: last,
-                );
+                final picked = await _pick(context);
                 if (picked != null) {
                   HapticFeedback.selectionClick();
-                  onChanged(DateUtils.dateOnly(picked));
+                  onChanged(picked);
                 }
               },
         child: Text(text),
@@ -556,61 +624,13 @@ Future<DateTime?> showGlassDatePicker({
                 ),
               ],
             );
-      return _FloatingCard(anchor: rect, child: body);
+      return GlassAnchoredCard(
+        cardKey: const Key('glass-date-card'),
+        anchor: rect,
+        child: body,
+      );
     },
-    transitionBuilder: (ctx, animation, _, child) => FadeTransition(
-      opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-      child: ScaleTransition(
-        scale: Tween(begin: 0.94, end: 1.0).animate(
-          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-        ),
-        child: child,
-      ),
-    ),
+    transitionBuilder: (ctx, animation, _, child) =>
+        GlassAnchoredCard.transition(animation, child),
   );
-}
-
-/// La tarjeta flotante del calendario: 360 pt de ancho como máximo, con las
-/// esquinas de una tarjeta de iOS 26 (34 pt), arriba o abajo del ancla según
-/// el espacio, o al centro sin ancla.
-class _FloatingCard extends StatelessWidget {
-  final Rect? anchor;
-  final Widget child;
-
-  const _FloatingCard({required this.anchor, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    final size = media.size;
-    final width = (size.width - 32).clamp(0.0, 360.0);
-    final card = Material(
-      key: const Key('glass-date-card'),
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      elevation: 8,
-      shadowColor: Colors.black26,
-      borderRadius: BorderRadius.circular(34),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-        child: SizedBox(width: width - 24, child: child),
-      ),
-    );
-    final a = anchor;
-    if (a == null) return Center(child: card);
-    final left = (a.center.dx - width / 2).clamp(16.0, size.width - width - 16);
-    final below = size.height - a.bottom;
-    final above = a.top - media.padding.top;
-    return Stack(
-      children: [
-        Positioned(
-          left: left,
-          width: width,
-          top: below >= above ? a.bottom + 8 : null,
-          bottom: below >= above ? null : size.height - a.top + 8,
-          child: card,
-        ),
-      ],
-    );
-  }
 }

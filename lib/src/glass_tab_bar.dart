@@ -4,8 +4,10 @@ import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
 import 'package:material_expressive_kit/material_expressive_kit.dart'
     show M3NavItem, M3NavigationBar, M3NavigationRail;
+
 import 'glass_buttons.dart';
 import 'glass_support.dart';
+import 'glass_surface.dart';
 import 'glass_theme.dart';
 
 /// Una pestaña de [GlassTabBar] o [GlassSidebar].
@@ -39,6 +41,40 @@ class GlassTabItem {
     this.materialIcon,
     this.selectedMaterialIcon,
     this.badge = 0,
+  });
+}
+
+/// La pestaña de búsqueda de [GlassTabBar] (`UISearchTab`).
+@immutable
+class GlassTabSearch {
+  final String label;
+  final String placeholder;
+
+  /// El SF Symbol del círculo (iOS 26+).
+  final String sfSymbol;
+
+  /// El ícono de la pestaña en el respaldo y en Android.
+  final IconData icon;
+  final IconData? materialIcon;
+
+  /// Lo escrito en el buscador de la barra (iOS 26+), mientras se escribe.
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+
+  /// Se abrió (true) o se cerró (false) la búsqueda. Antes de iOS 26 y en
+  /// Android, tocar la pestaña llama con true: la app abre su pantalla de
+  /// búsqueda.
+  final ValueChanged<bool>? onActiveChanged;
+
+  const GlassTabSearch({
+    required this.label,
+    required this.placeholder,
+    this.sfSymbol = 'magnifyingglass',
+    this.icon = Icons.search,
+    this.materialIcon,
+    this.onChanged,
+    this.onSubmitted,
+    this.onActiveChanged,
   });
 }
 
@@ -91,8 +127,19 @@ bool _nativeFits(List<GlassTabItem> items) =>
 /// izquierda; tocarla ([onExpand]) o subir la lista la trae de vuelta. Con
 /// Reducir movimiento cambia sin animación.
 ///
+/// [search] agrega la pestaña de búsqueda de iOS 26 (`UISearchTab`, `Tab(role:
+/// .search)`): un círculo de vidrio aparte al final de la barra que, al
+/// tocarlo, se vuelve el buscador del sistema en la misma barra.
+///
+/// [bottomAccessory] es el accesorio de abajo de iOS 26
+/// (`tabViewBottomAccessory`, como el reproductor de Música): una cápsula de
+/// vidrio de 48 pt encima de la barra; con la barra recogida se mete en
+/// línea, al lado de la cápsula de la pestaña.
+///
 /// Antes de iOS 26 y en Android es la `NavigationBar` de Material 3 de
-/// siempre, con la píldora del indicador y el globo del acento, y nunca se recoge.
+/// siempre, con la píldora del indicador y el globo del acento, y nunca se
+/// recoge; la búsqueda es una pestaña más al final que llama a
+/// [GlassTabSearch.onActiveChanged] y el accesorio, una franja encima.
 class GlassTabBar extends StatelessWidget {
   final List<GlassTabItem> items;
   final int currentIndex;
@@ -108,6 +155,13 @@ class GlassTabBar extends StatelessWidget {
   /// Tocar la cápsula de la barra recogida.
   final VoidCallback? onExpand;
 
+  /// La pestaña de búsqueda (opcional).
+  final GlassTabSearch? search;
+
+  /// El accesorio de abajo (opcional): una fila corta y propia, como un
+  /// reproductor o una llamada en curso.
+  final Widget? bottomAccessory;
+
   const GlassTabBar({
     super.key,
     required this.items,
@@ -116,10 +170,15 @@ class GlassTabBar extends StatelessWidget {
     this.contentColor,
     this.minimized = false,
     this.onExpand,
+    this.search,
+    this.bottomAccessory,
   });
 
   /// Cuánto tarda en recogerse o volver.
   static const Duration minimizeDuration = Duration(milliseconds: 320);
+
+  /// El alto de la cápsula de [bottomAccessory].
+  static const double accessoryHeight = 48;
 
   /// Si esta barra flota sobre el contenido (y la pantalla debe usar
   /// `extendBody: true` y dejar sitio abajo en sus listas).
@@ -128,11 +187,78 @@ class GlassTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accessory = bottomAccessory;
+    final bar = _bar(context);
+    if (accessory == null) return bar;
+    if (GlassSupport.isNative(context) && _nativeFits(items)) {
+      final duration = MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : minimizeDuration;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedSize(
+            duration: duration,
+            curve: Curves.easeOutCubic,
+            child: minimized
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                    child: SizedBox(
+                      key: const Key('glass-tab-accessory'),
+                      height: accessoryHeight,
+                      child: GlassSurface(child: Center(child: accessory)),
+                    ),
+                  ),
+          ),
+          bar,
+        ],
+      );
+    }
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Material(
+          key: const Key('glass-tab-accessory'),
+          color: GlassSupport.usesMaterial(context)
+              ? scheme.surfaceContainer
+              : context.glassColors.bar,
+          child: SizedBox(
+            height: accessoryHeight + 8,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Center(child: accessory),
+            ),
+          ),
+        ),
+        bar,
+      ],
+    );
+  }
+
+  void _onFallbackTap(int i) {
+    if (i < items.length) {
+      onTap(i);
+    } else {
+      search?.onActiveChanged?.call(true);
+    }
+  }
+
+  Widget _bar(BuildContext context) {
+    final search = this.search;
     if (GlassSupport.usesMaterial(context)) {
       return M3NavigationBar(
-        items: _m3Items(items),
+        items: [
+          ..._m3Items(items),
+          if (search != null)
+            M3NavItem(
+              icon: search.materialIcon ?? search.icon,
+              label: search.label,
+            ),
+        ],
         currentIndex: currentIndex,
-        onTap: onTap,
+        onTap: _onFallbackTap,
       );
     }
     final colors = context.glassColors;
@@ -178,6 +304,16 @@ class GlassTabBar extends StatelessWidget {
                   currentIndex: currentIndex,
                   onTap: onTap,
                   tint: colors.accentInk,
+                  searchItem: search == null
+                      ? null
+                      : CNTabBarSearchItem(
+                          icon: CNSymbol(search.sfSymbol),
+                          label: search.label,
+                          placeholder: search.placeholder,
+                          onSearchChanged: search.onChanged,
+                          onSearchSubmit: search.onSubmitted,
+                          onSearchActiveChanged: search.onActiveChanged,
+                        ),
                 ),
               ),
             ),
@@ -207,6 +343,19 @@ class GlassTabBar extends StatelessWidget {
                 ),
               ),
             ),
+          // Con la barra recogida, el accesorio va en línea, al lado de la
+          // cápsula de la pestaña.
+          if (minimized && bottomAccessory != null)
+            PositionedDirectional(
+              start: 20 + kGlassMinimizedTabSize + 12,
+              end: 20,
+              bottom: math.max(MediaQuery.paddingOf(context).bottom, 8),
+              height: kGlassMinimizedTabSize,
+              child: GlassSurface(
+                key: const Key('glass-tab-accessory-inline'),
+                child: Center(child: bottomAccessory),
+              ),
+            ),
         ],
       );
     }
@@ -219,12 +368,18 @@ class GlassTabBar extends StatelessWidget {
       ),
       child: NavigationBar(
         selectedIndex: currentIndex,
-        onDestinationSelected: onTap,
+        onDestinationSelected: _onFallbackTap,
         destinations: [
           for (final item in items)
             NavigationDestination(
               icon: _FallbackBadge(count: item.badge, child: Icon(item.icon)),
               label: item.label,
+            ),
+          if (search != null)
+            NavigationDestination(
+              key: const Key('glass-tab-search'),
+              icon: Icon(search.icon),
+              label: search.label,
             ),
         ],
       ),

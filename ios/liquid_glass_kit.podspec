@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name             = 'liquid_glass_kit'
-  s.version          = '0.5.0'
-  s.summary          = 'Liquid Glass components for Flutter (iOS 26+), with fallbacks.'
+  s.version          = '0.11.0'
+  s.summary          = 'iOS 26 Liquid Glass components for Flutter, with fallbacks.'
   s.description      = <<-DESC
 Native Liquid Glass components for Flutter on iOS 26+: grouped glass buttons
 with sectioned menus inside one capsule. The other controls come from
