@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.12.1
+
+Sube `cupertino_native_better` a 2.25.x (`>=2.25.1 <2.26.0`, antes
+`>=2.24.2 <2.25.0`). La API del kit no cambia. El podspec pasa a 0.12.1.
+
+Lo que trae 2.25.0 y 2.25.1 y toca piezas del kit:
+
+- Un menú que sigue abierto mientras su widget se reconstruye con otras
+  entradas ejecuta la acción de la entrada que se eligió, no la de la versión
+  nueva (#259). En el kit, eso cubre `GlassContextMenu`.
+- En iOS 26 la barra de pestañas (`GlassTabBar`) aparece ya sobre la
+  pestaña elegida, en vez de deslizar la selección desde la primera al
+  arrancar o al volver a crearse (#261).
+- Una imagen a varios colores en una pestaña conserva sus colores (#258).
+- `CNTabBar.onItemFrames` es nuevo en el paquete de base; el kit no lo
+  expone todavía.
+
 ## 0.12.0
 
 El paquete pasa a llamarse **adaptive_native_kit** y une los dos que había:

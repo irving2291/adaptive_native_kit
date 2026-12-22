@@ -54,7 +54,7 @@ color de acento y lo demás se configuran con `LiquidGlassTheme` y
 `MaterialExpressiveTheme`.
 
 Se apoya en [`cupertino_native_better`](https://pub.dev/packages/cupertino_native_better)
-(2.24.2, fijado) para los controles nativos y suma una vista propia en
+(2.25.x desde 2.25.1) para los controles nativos y suma una vista propia en
 SwiftUI: la **cápsula de botones unidos con menús con secciones** (ver abajo).
 
 ## Componentes

@@ -3,7 +3,7 @@ description: >-
   Adaptive native UI for Flutter: real iOS 26 Liquid Glass controls on iPhone
   and iPad (Cupertino on older iOS) and Material 3 Expressive on Android,
   behind one widget per component.
-version: 0.12.0
+version: 0.12.1
 homepage: https://github.com/irving2291/adaptive_native_kit
 repository: https://github.com/irving2291/adaptive_native_kit
 issue_tracker: https://github.com/irving2291/adaptive_native_kit/issues
@@ -28,7 +28,7 @@ dependencies:
   # The native controls (UITabBar, UIButton .glass(), glassEffect,
   # UIScrollEdgeEffect, UISlider, UISegmentedControl...). Patch versions only:
   # the kit wraps its API closely.
-  cupertino_native_better: ">=2.24.2 <2.25.0"
+  cupertino_native_better: ">=2.25.1 <2.26.0"
 
 dev_dependencies:
   flutter_test:
