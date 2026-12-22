@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.10.0
+
+- `GlassSwitch`: el interruptor de iOS 26. En iOS 26+ es el `UISwitch` del
+  sistema (`CNSwitch`): el pulgar se estira y se vuelve de Liquid Glass
+  mientras se toca o arrastra, del acento encendido y gris apagado. Antes de
+  iOS 26 es `CupertinoSwitch`; en Android, el `Switch` de Material 3 con ✓
+  en el pulgar.
+- `showGlassConfirmation` / `GlassConfirmAction` / `showGlassConfirm`:
+  confirmar una acción con un globo anclado al botón que la abrió
+  (`anchor`). En iOS 26+ es la hoja de acciones del sistema presentada
+  desde el botón (popover de Liquid Glass con flecha, arriba o abajo según
+  el espacio), con título, mensaje y la acción destructiva en rojo. Tocar
+  fuera cancela. Antes de iOS 26, la hoja de acciones de Cupertino; en
+  Android, el diálogo de Material 3. `glassAnchorRect(context)` da el
+  rectángulo en pantalla de un widget.
+- `GlassDatePicker`: la cápsula de fecha de iOS 26 (`UIDatePicker`
+  compacto, `CNDatePicker`). Al tocarla, el calendario sale en una tarjeta
+  flotante de Liquid Glass anclada a ella, con mes y año, chevrón al
+  selector de mes y año, flechas de mes y los días en el idioma de la app.
+  En Android, una cápsula tonal que abre el calendario de Material.
+- `showGlassDatePicker`: elegir un día desde una fila o un botón. En iOS 26+
+  es el calendario del sistema en una tarjeta flotante (no una hoja) arriba
+  o abajo del ancla; tocar un día lo elige. Antes de iOS 26, la rueda en la
+  misma tarjeta con «Listo»; en Android, el calendario de Material.
+- `GlassDateRangeFields`: un rango con dos filas («Desde» / «Hasta»); cada
+  cápsula limita a la otra.
+
 ## 0.9.0
 
 - `GlassSwipeActions` / `GlassSwipeAction`: deslizar una fila para ver sus

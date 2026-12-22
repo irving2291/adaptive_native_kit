@@ -200,8 +200,18 @@ class _PiecesState extends State<_Pieces> {
               ]),
             ),
             padding: EdgeInsets.only(bottom: bottom + 16),
-            itemCount: 7,
+            itemCount: 8,
             itemBuilder: (context, i) => switch (i) {
+              7 => ListTile(
+                  title: const Text('Switch, confirmación y fecha'),
+                  subtitle: const Text('GlassSwitch, showGlassConfirm, GlassDateRangeFields'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => _ControlsDemo(onToast: toast),
+                    ),
+                  ),
+                ),
               6 => ListTile(
                   title: const Text('Deslizar para quitar'),
                   subtitle: const Text('GlassSwipeActions, a los dos lados'),
@@ -528,6 +538,84 @@ class _SwipeDemoState extends State<_SwipeDemo> {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Los controles nativos de iOS 26: el switch, la confirmación en globo
+/// anclada al botón y el rango de fechas con el calendario flotante.
+class _ControlsDemo extends StatefulWidget {
+  final ValueChanged<String> onToast;
+
+  const _ControlsDemo({required this.onToast});
+
+  @override
+  State<_ControlsDemo> createState() => _ControlsDemoState();
+}
+
+class _ControlsDemoState extends State<_ControlsDemo> {
+  bool _faceId = true;
+  bool _mail = false;
+  late DateTimeRange _range = DateTimeRange(
+    start: DateUtils.dateOnly(DateTime.now()).subtract(const Duration(days: 29)),
+    end: DateUtils.dateOnly(DateTime.now()),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final toast = widget.onToast;
+    return Scaffold(
+      appBar: GlassAppBar(title: const Text('Controles')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ListTile(
+            title: const Text('Ingreso con Face ID'),
+            subtitle: const Text('Activado en este dispositivo'),
+            trailing: GlassSwitch(
+              value: _faceId,
+              onChanged: (v) => setState(() => _faceId = v),
+            ),
+          ),
+          ListTile(
+            title: const Text('Correo que no llegó'),
+            trailing: GlassSwitch(
+              value: _mail,
+              onChanged: (v) => setState(() => _mail = v),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: GlassDateRangeFields(
+              value: _range,
+              startLabel: 'Desde',
+              endLabel: 'Hasta',
+              lastDate: DateTime.now(),
+              dividerColor: Theme.of(context).dividerColor,
+              onChanged: (r) => setState(() => _range = r),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Builder(
+            builder: (button) => ListTile(
+              leading: const Icon(Icons.logout),
+              title: const Text('Cerrar sesión'),
+              onTap: () async {
+                final ok = await showGlassConfirm(
+                  context: context,
+                  anchor: button,
+                  title: '¿Cerrar sesión?',
+                  message: 'Tendrás que volver a escribir tu contraseña.',
+                  confirmLabel: 'Cerrar sesión',
+                  destructive: true,
+                );
+                if (ok) toast('Sesión cerrada');
+              },
+            ),
+          ),
         ],
       ),
     );
