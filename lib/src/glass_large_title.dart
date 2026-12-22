@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:material_expressive_kit/material_expressive_kit.dart'
     show M3LargeTitleScrollView;
 import 'glass_bar_group.dart';
+import 'glass_buttons.dart';
 import 'glass_support.dart';
 import 'glass_theme.dart';
 
@@ -332,7 +333,12 @@ class _GlassLargeTitleListState extends State<GlassLargeTitleList> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           for (var i = 0; i < w.actions.length; i++) ...[
-                            if (i > 0) const SizedBox(width: 8),
+                            if (i > 0)
+                              SizedBox(
+                                width: GlassSupport.isNative(context)
+                                    ? GlassBarButton.gap(context)
+                                    : 8,
+                              ),
                             w.actions[i],
                           ],
                         ],

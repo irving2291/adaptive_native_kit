@@ -106,8 +106,104 @@ func lgkParseItems(_ raw: [[String: Any]]) -> [LGKGroupItem] {
 @available(iOS 26.0, *)
 final class LGKGroupModel: ObservableObject {
   @Published var items: [LGKGroupItem] = []
+  /// Without its own glass: only the icon (`GlassMenuButton.plain`).
+  @Published var plain: Bool = false
+  /// The side of a plain button.
+  @Published var size: CGFloat = 44
+  /// The SF Symbol point size.
+  @Published var iconSize: CGFloat = 22
+  /// In a group: each button's width and the space between two.
+  @Published var itemWidth: CGFloat = 48
+  @Published var spacing: CGFloat = 8
+  /// A button's menu is open: the button (glass and icons) is hidden, so
+  /// the menu comes out of its place and the button comes back on close.
+  @Published var menuOpen: Bool = false
   var onPressed: (Int) -> Void = { _ in }
   var onSelected: (Int, String) -> Void = { _, _ in }
+}
+
+// MARK: - UIKit menu button
+
+/// A clear `UIButton` that opens the system `UIMenu` on tap
+/// (`showsMenuAsPrimaryAction`) and says when the menu shows and hides.
+/// `UIControl` is the delegate of the button's `UIContextMenuInteraction`;
+/// overriding its `willDisplayMenuFor` / `willEndFor` is how a button learns
+/// that its menu opened or closed.
+final class LGKMenuButton: UIButton {
+  var onMenuVisible: ((Bool) -> Void)?
+
+  override func contextMenuInteraction(
+    _ interaction: UIContextMenuInteraction,
+    willDisplayMenuFor configuration: UIContextMenuConfiguration,
+    animator: (any UIContextMenuInteractionAnimating)?
+  ) {
+    super.contextMenuInteraction(interaction, willDisplayMenuFor: configuration, animator: animator)
+    onMenuVisible?(true)
+  }
+
+  override func contextMenuInteraction(
+    _ interaction: UIContextMenuInteraction,
+    willEndFor configuration: UIContextMenuConfiguration,
+    animator: (any UIContextMenuInteractionAnimating)?
+  ) {
+    super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+    if let animator {
+      // The button comes back while the menu goes back into its place.
+      animator.addAnimations { [weak self] in self?.onMenuVisible?(false) }
+    } else {
+      onMenuVisible?(false)
+    }
+  }
+}
+
+/// The `UIMenu` of a button: each section is an inline submenu (its title in
+/// gray, separators between sections); destructive options in red.
+func lgkMenu(_ sections: [LGKMenuSection], onSelected: @escaping (String) -> Void) -> UIMenu {
+  let children: [UIMenuElement] = sections.map { section in
+    let actions: [UIMenuElement] = section.entries.map { entry in
+      var image: UIImage? = nil
+      if let symbol = entry.symbol, !symbol.isEmpty {
+        image = UIImage(systemName: symbol)
+      }
+      return UIAction(
+        title: entry.label,
+        image: image,
+        attributes: entry.destructive ? [.destructive] : []
+      ) { _ in
+        onSelected(entry.value)
+      }
+    }
+    return UIMenu(title: section.title ?? "", options: .displayInline, children: actions)
+  }
+  return UIMenu(children: children)
+}
+
+@available(iOS 26.0, *)
+struct LGKMenuButtonRepresentable: UIViewRepresentable {
+  let item: LGKGroupItem
+  let onSelected: (String) -> Void
+  let onMenuVisible: (Bool) -> Void
+
+  func makeUIView(context: Context) -> LGKMenuButton {
+    let button = LGKMenuButton(frame: .zero)
+    button.backgroundColor = .clear
+    button.showsMenuAsPrimaryAction = true
+    // The options keep their order even when the menu opens upwards.
+    button.preferredMenuElementOrder = .fixed
+    update(button)
+    return button
+  }
+
+  func updateUIView(_ button: LGKMenuButton, context: Context) {
+    update(button)
+  }
+
+  private func update(_ button: LGKMenuButton) {
+    button.isEnabled = item.enabled
+    button.accessibilityLabel = item.label
+    button.onMenuVisible = onMenuVisible
+    button.menu = lgkMenu(item.sections, onSelected: onSelected)
+  }
 }
 
 // MARK: - SwiftUI
@@ -115,29 +211,40 @@ final class LGKGroupModel: ObservableObject {
 @available(iOS 26.0, *)
 struct LGKGroupView: View {
   @ObservedObject var model: LGKGroupModel
-  /// The bar's metrics (a navigation bar's glass buttons in iOS 26): 44 pt
-  /// tall; a lone button is a 44 pt circle; in a group each button is 36 pt
-  /// wide with 4 pt at each end, so two buttons make an 80 × 44 capsule.
-  /// Keep in step with `GlassMenuGroup.sizeFor` in Dart.
+  /// The bar's metrics (iOS 26): 44 pt tall; a lone button is a 44 pt
+  /// circle; in a group each button is 48 pt wide with 8 pt between two, so
+  /// two buttons make a 104 × 44 capsule. Glyphs are 22 pt SF Symbols. Keep
+  /// in step with `GlassMenuGroup` in Dart (it sends these values too).
   static let height: CGFloat = 44
-  static let groupItemWidth: CGFloat = 36
-  static let groupInset: CGFloat = 4
 
   private var single: Bool { model.items.count <= 1 }
 
+  private var hidden: Bool { model.menuOpen }
+
   var body: some View {
-    HStack(alignment: .center, spacing: 0) {
-      ForEach(model.items) { item in
-        cell(for: item)
-          .frame(width: single ? Self.height : Self.groupItemWidth, height: Self.height)
+    Group {
+      if model.plain {
+        HStack(spacing: 0) {
+          ForEach(model.items) { item in
+            cell(for: item)
+              .frame(width: model.size, height: model.size)
+          }
+        }
+      } else {
+        HStack(alignment: .center, spacing: single ? 0 : model.spacing) {
+          ForEach(model.items) { item in
+            cell(for: item)
+              .frame(width: single ? Self.height : model.itemWidth, height: Self.height)
+          }
+        }
+        .frame(height: Self.height)
+        .background {
+          Capsule()
+            .fill(Color.clear)
+            .glassEffect(groupGlass, in: Capsule())
+            .opacity(hidden ? 0 : 1)
+        }
       }
-    }
-    .padding(.horizontal, single ? 0 : Self.groupInset)
-    .frame(height: Self.height)
-    .background {
-      Capsule()
-        .fill(Color.clear)
-        .glassEffect(groupGlass, in: Capsule())
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     .ignoresSafeArea()
@@ -154,8 +261,7 @@ struct LGKGroupView: View {
 
   private func icon(for item: LGKGroupItem) -> some View {
     Image(systemName: item.symbol)
-      // The bar's glyph: 17 pt, regular weight, medium scale.
-      .font(.system(size: 17, weight: .regular))
+      .font(.system(size: model.iconSize, weight: .regular))
       .imageScale(.medium)
       .foregroundStyle(item.iconColor ?? Color.primary)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -193,45 +299,25 @@ struct LGKGroupView: View {
       .buttonStyle(.plain)
       .disabled(!item.enabled)
       .accessibilityLabel(Text(item.label))
+      .opacity(hidden ? 0 : 1)
     } else {
-      Menu {
-        ForEach(item.sections) { section in
-          if let title = section.title, !title.isEmpty {
-            Section(title) {
-              entries(of: section, in: item)
-            }
-          } else {
-            Section {
-              entries(of: section, in: item)
+      // The icon is drawn by SwiftUI; a clear UIButton on top opens the
+      // system menu and tells when it shows, to hide the button meanwhile.
+      ZStack {
+        icon(for: item)
+          .allowsHitTesting(false)
+          .accessibilityHidden(true)
+          .opacity(item.enabled ? 1 : 0.38)
+          .opacity(hidden ? 0 : 1)
+        LGKMenuButtonRepresentable(
+          item: item,
+          onSelected: { value in model.onSelected(item.id, value) },
+          onMenuVisible: { visible in
+            withAnimation(.easeInOut(duration: 0.18)) {
+              model.menuOpen = visible
             }
           }
-        }
-      } label: {
-        icon(for: item)
-      }
-      // As cupertino_native_better does for its popup buttons.
-      .menuStyle(.borderlessButton)
-      .disabled(!item.enabled)
-      .accessibilityLabel(Text(item.label))
-    }
-  }
-
-  private func role(of entry: LGKMenuEntry) -> ButtonRole? {
-    let role: ButtonRole? = entry.destructive ? .destructive : nil
-    return role
-  }
-
-  @ViewBuilder
-  private func entries(of section: LGKMenuSection, in item: LGKGroupItem) -> some View {
-    ForEach(section.entries) { entry in
-      Button(role: role(of: entry)) {
-        model.onSelected(item.id, entry.value)
-      } label: {
-        if let symbol = entry.symbol, !symbol.isEmpty {
-          Label(entry.label, systemImage: symbol)
-        } else {
-          Text(entry.label)
-        }
+        )
       }
     }
   }
@@ -304,6 +390,11 @@ final class LGKMenuGroupPlatformView: NSObject, FlutterPlatformView {
       container.overrideUserInterfaceStyle = style
       host.overrideUserInterfaceStyle = style
     }
+    if let plain = (dict["plain"] as? NSNumber)?.boolValue { model.plain = plain }
+    if let size = (dict["size"] as? NSNumber)?.doubleValue { model.size = CGFloat(size) }
+    if let iconSize = (dict["iconSize"] as? NSNumber)?.doubleValue { model.iconSize = CGFloat(iconSize) }
+    if let itemWidth = (dict["itemWidth"] as? NSNumber)?.doubleValue { model.itemWidth = CGFloat(itemWidth) }
+    if let spacing = (dict["spacing"] as? NSNumber)?.doubleValue { model.spacing = CGFloat(spacing) }
     model.items = lgkParseItems(dict["items"] as? [[String: Any]] ?? [])
   }
 }

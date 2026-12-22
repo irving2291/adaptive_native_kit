@@ -17,6 +17,7 @@ export 'src/glass_select_menu.dart';
 export 'src/glass_sheet.dart';
 export 'src/glass_support.dart';
 export 'src/glass_surface.dart';
+export 'src/glass_swipe_actions.dart';
 export 'src/glass_tab_bar.dart';
 export 'src/glass_theme.dart';
 export 'src/measure_height.dart';

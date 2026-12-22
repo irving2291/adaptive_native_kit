@@ -290,7 +290,7 @@ class GlassBarButton extends StatelessWidget {
 
   /// El espacio entre dos botones de la barra, y después del último.
   static double gap(BuildContext context) =>
-      GlassSupport.isNative(context) ? 8 : 0;
+      GlassSupport.isNative(context) ? 12 : 0;
   static double trailing(BuildContext context) =>
       GlassSupport.isNative(context) ? 16 : 4;
 

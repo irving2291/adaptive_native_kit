@@ -18,44 +18,89 @@ const String kGlassMenuGroupViewType = 'liquid_glass_kit/menu_group';
 /// alto / 2) con `.glassEffect(.regular.interactive())`, detrás de los
 /// botones. Antes cada botón era un círculo de vidrio y un
 /// `GlassEffectContainer` los fundía (`CNGlassButtonGroup` hace lo mismo):
-/// esa mezcla de formas dejaba el borde ondulado. Los íconos son SF Symbols
-/// de 17 pt, peso regular y escala media, como los de la barra. Los botones
-/// con menú usan un `Menu` con `Section`: el título de cada sección en gris
-/// y separadores entre secciones, como `UIMenu` con `.displayInline`.
+/// esa mezcla de formas dejaba el borde ondulado.
 ///
-/// [GlassBarGroup] y [GlassBarButton] la usan solos con el vidrio nativo; no
-/// hace falta crearla a mano.
+/// Medidas (las de la barra de iOS 26): cápsula de 44 pt de alto, 48 pt por
+/// botón y 8 pt entre botones (dos botones: 104 × 44), SF Symbols de 22 pt,
+/// peso regular y escala media, y 12 pt hasta el siguiente botón de la barra
+/// ([GlassBarButton.gap]).
+///
+/// Un botón con menú es un `UIButton` con `showsMenuAsPrimaryAction` y el
+/// `UIMenu` del sistema (secciones `.displayInline`: título en gris y
+/// separadores). Mientras el menú está abierto el botón se oculta (su vidrio
+/// y sus íconos): el menú sale de su lugar y al cerrarse vuelve el botón,
+/// como los menús de una barra de iOS 26. Con [plain] es el mismo botón sin
+/// vidrio propio ([GlassMenuButton.plain]).
+///
+/// [GlassBarGroup], [GlassBarButton] y [GlassMenuButton] la usan solos con
+/// el vidrio nativo; no hace falta crearla a mano.
 ///
 /// https://developer.apple.com/documentation/swiftui/view/glasseffect(_:in:)
 /// https://developer.apple.com/design/human-interface-guidelines/toolbars
-/// https://developer.apple.com/documentation/swiftui/menu
+/// https://developer.apple.com/documentation/uikit/uicontrol/showsmenuasprimaryaction
 class GlassMenuGroup extends StatefulWidget {
   final List<GlassBarItem> items;
 
-  const GlassMenuGroup({super.key, required this.items});
+  /// Sin vidrio propio: solo el ícono, de [size] × [size], para ir dentro de
+  /// otra superficie. Un solo botón.
+  final bool plain;
 
-  /// El ancho de un botón dentro de una cápsula de varios, y el margen de
-  /// cada punta. Iguales a los de `LGKGroupView` en Swift.
-  static const double groupItemWidth = 36;
-  static const double groupInset = 4;
+  /// El lado del botón [plain].
+  final double size;
 
-  /// El tamaño de la vista: 44 × 44 un botón solo; 36 pt por botón más 4 pt
-  /// en cada punta varios (dos botones: 80 × 44). La vista nativa dibuja
+  /// El tamaño del glifo (SF Symbol, en puntos).
+  final double iconSize;
+
+  /// El color del ícono (nulo: el del sistema, o el de encima del acento en
+  /// un botón `prominent`).
+  final Color? foregroundColor;
+
+  const GlassMenuGroup({
+    super.key,
+    required this.items,
+    this.plain = false,
+    this.size = kGlassButtonSize,
+    this.iconSize = glyphSize,
+    this.foregroundColor,
+  });
+
+  /// El ancho de un botón dentro de una cápsula de varios, el espacio entre
+  /// dos, el margen de cada punta y el glifo. Iguales a los de
+  /// `LGKGroupView` en Swift.
+  static const double groupItemWidth = 48;
+  static const double groupSpacing = 8;
+  static const double groupInset = 0;
+  static const double glyphSize = 22;
+
+  /// El tamaño de la vista: 44 × 44 un botón solo; 48 pt por botón y 8 pt
+  /// entre botones varios (dos botones: 104 × 44). La vista nativa dibuja
   /// exactamente eso, así no se estira ni se escala.
   static Size sizeFor(int count) => count <= 1
       ? const Size(kGlassButtonSize, kGlassButtonSize)
-      : Size(groupItemWidth * count + groupInset * 2, kGlassButtonSize);
+      : Size(
+          groupItemWidth * count + groupSpacing * (count - 1) + groupInset * 2,
+          kGlassButtonSize,
+        );
 
   /// Lo que recibe la vista nativa: un mapa simple para el
   /// `StandardMessageCodec`.
   @visibleForTesting
   static Map<String, Object?> creationParams(
     BuildContext context,
-    List<GlassBarItem> items,
-  ) {
+    List<GlassBarItem> items, {
+    bool plain = false,
+    double size = kGlassButtonSize,
+    double iconSize = glyphSize,
+    Color? foregroundColor,
+  }) {
     final colors = context.glassColors;
     return {
       'isDark': Theme.of(context).brightness == Brightness.dark,
+      'plain': plain,
+      'size': size,
+      'iconSize': iconSize,
+      'itemWidth': groupItemWidth,
+      'spacing': groupSpacing,
       'items': [
         for (final item in items)
           {
@@ -64,7 +109,10 @@ class GlassMenuGroup extends StatefulWidget {
             'enabled':
                 item.onPressed != null || item.hasSections || item.hasMenu,
             if (item.prominent) 'tint': colors.accent.toARGB32(),
-            if (item.prominent) 'iconColor': colors.onAccent.toARGB32(),
+            if (item.prominent)
+              'iconColor': colors.onAccent.toARGB32()
+            else if (foregroundColor != null)
+              'iconColor': foregroundColor.toARGB32(),
             'badge': item.badge,
             'badgeColor': (item.badgeColor ?? colors.badge).toARGB32(),
             'badgeTextColor': (item.badgeTextColor ?? Colors.white).toARGB32(),
@@ -148,7 +196,15 @@ class _GlassMenuGroupState extends State<GlassMenuGroup> {
 
   @override
   Widget build(BuildContext context) {
-    final params = GlassMenuGroup.creationParams(context, widget.items);
+    final w = widget;
+    final params = GlassMenuGroup.creationParams(
+      context,
+      w.items,
+      plain: w.plain,
+      size: w.size,
+      iconSize: w.iconSize,
+      foregroundColor: w.foregroundColor,
+    );
     // Los cambios (otro botón, otro menú, modo oscuro) van a la vista viva.
     final channel = _channel;
     if (channel != null &&
@@ -161,7 +217,9 @@ class _GlassMenuGroupState extends State<GlassMenuGroup> {
       // La vista nativa no da nombres a VoiceOver desde Flutter: van aquí.
       label: widget.items.map((i) => i.tooltip).join(', '),
       child: SizedBox.fromSize(
-        size: GlassMenuGroup.sizeFor(widget.items.length),
+        size: w.plain
+            ? Size.square(w.size)
+            : GlassMenuGroup.sizeFor(w.items.length),
         child: UiKitView(
           viewType: kGlassMenuGroupViewType,
           creationParams: params,

@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.9.0
+
+- `GlassSwipeActions` / `GlassSwipeAction`: deslizar una fila para ver sus
+  acciones a los dos lados, como Mail y Mensajes de iOS 26. Deslizar a la
+  izquierda muestra `trailingActions` y a la derecha `leadingActions` (la
+  primera de cada lista va en el borde). En iOS son botones redondos con su
+  nombre debajo que crecen mientras se desliza, y la fila se redondea y se
+  queda abierta. Hasta el fondo (`trailingFullSwipe` / `leadingFullSwipe`),
+  el primer botón se estira en una pastilla, vibra al cruzar el umbral y al
+  soltar hace la acción. Cada acción admite `confirm`. Con `dismissesRow`
+  (por defecto en las `destructive`) la fila se va de lado y se cierra su
+  alto antes de `onPressed` y `onDismissed`. Tocar un botón hace la acción.
+  Tocar fuera, tocar la fila, desplazar la lista o deslizar de vuelta la
+  cierra. `borderRadius` para filas dentro de tarjetas redondeadas. Las
+  acciones también van para VoiceOver y TalkBack. En Android es el gesto de
+  Material: la fila entera sobre el color de la primera acción de ese lado,
+  con vibración en el umbral.
+- Un solo menú de acciones: `GlassMenuButton`, `GlassMenuButton.plain` y los
+  botones con menú de `GlassBarGroup` usan la misma vista nativa
+  (`GlassMenuGroup`). Es un `UIButton` con el `UIMenu` del sistema que avisa
+  cuándo se abre y se cierra el menú. Mientras el menú está abierto, el
+  botón (su vidrio y sus íconos) se oculta: el menú sale de su lugar y al
+  cerrarse vuelve el botón. Antes el círculo de vidrio seguía visible detrás
+  del menú. `.plain` ya no usa `CNPopupMenuButton`
+  (`GlassMenuGroup(plain: true)`).
+- Medidas de la barra de iOS 26 en `GlassBarGroup` / `GlassMenuGroup`: 48 pt
+  por botón y 8 pt entre botones (dos botones: 104 × 44; antes 36 pt y
+  80 × 44), SF Symbols de 22 pt (antes 17), y 12 pt entre los botones de la
+  barra (`GlassBarButton.gap`, antes 8) en `GlassAppBar` y
+  `GlassLargeTitleList`.
+
 ## 0.8.0
 
 - Menús en Android con Material 3 (`MenuAnchor` de `material_expressive_kit`):

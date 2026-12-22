@@ -74,9 +74,12 @@ class GlassMenuSection {
 /// - [GlassMenuButton.new]: el círculo de vidrio de 44 pt de la barra
 ///   ([GlassMenuGroup]).
 /// - [GlassMenuButton.plain]: solo el ícono, sin vidrio propio, para ir
-///   dentro de otra superficie (el clip de una barra de escribir): un
-///   `UIButton` simple con `showsMenuAsPrimaryAction` (`CNPopupMenuButton`
-///   con estilo `.plain`).
+///   dentro de otra superficie (el clip de una barra de escribir): el mismo
+///   `UIButton` con `showsMenuAsPrimaryAction` ([GlassMenuGroup.plain]).
+///
+/// Es el único menú de acciones del kit y se comporta igual en los dos: al
+/// tocar el botón, el botón se oculta y el menú sale de su lugar; al
+/// cerrarlo, vuelve el botón (como los menús de una barra de iOS 26).
 ///
 /// En Android, el menú de Material 3 (`M3MenuButton`, un `MenuAnchor`):
 /// títulos de sección, íconos de 24 dp y filas de 48 dp. Antes de iOS 26, el
@@ -204,7 +207,8 @@ class GlassMenuButton extends StatelessWidget {
     );
   }
 
-  /// Las entradas del `CNPopupMenuButton` de [GlassMenuButton.plain]: una
+  /// Las mismas secciones como entradas de `CNPopupMenuButton` (para quien
+  /// use ese botón de `cupertino_native_better` directamente): una
   /// sección sin título va suelta; si hay varias, cada una es un submenú
   /// `.inline` (su título en gris y una línea entre secciones).
   static List<CNPopupMenuEntry> nativeEntries(List<GlassMenuSection> sections) {
@@ -266,23 +270,25 @@ class GlassMenuButton extends StatelessWidget {
         ),
       );
     }
-    return SizedBox.square(
-      dimension: size,
-      child: CNPopupMenuButton.icon(
-        buttonIcon: CNSymbol(sfSymbol, size: iconSize, color: color),
-        buttonStyle: CNButtonStyle.plain,
-        size: size,
-        tint: color,
-        items: nativeEntries(sections),
-        // Desde una barra de abajo el menú abre hacia arriba: la primera
-        // opción sigue arriba, en el orden en que se dieron.
-        preserveTopToBottomOrder: true,
-        semanticLabel: tooltip,
-        onPathSelected: (path) {
-          final v = valueAtPath(sections, path);
-          if (v != null) onSelected(v);
-        },
-      ),
+    // La misma vista nativa que el círculo de la barra, sin vidrio: el menú
+    // sale de su lugar y el ícono se oculta mientras está abierto. El menú
+    // mantiene el orden de las opciones (`preferredMenuElementOrder =
+    // .fixed`) aunque abra hacia arriba.
+    return GlassMenuGroup(
+      plain: true,
+      size: size,
+      iconSize: iconSize,
+      foregroundColor: color,
+      items: [
+        GlassBarItem(
+          icon: icon,
+          sfSymbol: sfSymbol,
+          tooltip: tooltip,
+          onPressed: null,
+          sections: sections,
+          onSectionSelected: onSelected,
+        ),
+      ],
     );
   }
 

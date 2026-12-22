@@ -200,8 +200,18 @@ class _PiecesState extends State<_Pieces> {
               ]),
             ),
             padding: EdgeInsets.only(bottom: bottom + 16),
-            itemCount: 6,
+            itemCount: 7,
             itemBuilder: (context, i) => switch (i) {
+              6 => ListTile(
+                  title: const Text('Deslizar para quitar'),
+                  subtitle: const Text('GlassSwipeActions, a los dos lados'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => _SwipeDemo(onToast: toast),
+                    ),
+                  ),
+                ),
               3 => ListTile(
                   title: const Text('Pantalla de detalle'),
                   subtitle: const Text('GlassAppBar y GlassActionBar'),
@@ -418,6 +428,106 @@ class _Detail extends StatelessWidget {
             prominent: true,
             onPressed: () => onToast('Publicar'),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// GlassSwipeActions en una tarjeta redondeada: a la izquierda «Quitar»
+/// (hasta el fondo quita la fila) y «Más»; a la derecha «Leída» (hasta el
+/// fondo la marca) y «Fijar». «Quitar» pide confirmar en la última fila.
+class _SwipeDemo extends StatefulWidget {
+  final ValueChanged<String> onToast;
+
+  const _SwipeDemo({required this.onToast});
+
+  @override
+  State<_SwipeDemo> createState() => _SwipeDemoState();
+}
+
+class _SwipeDemoState extends State<_SwipeDemo> {
+  final _rows = List.generate(6, (i) => 'Plato ${i + 1}');
+
+  Future<bool> _confirm(String row) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('¿Quitar $row?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Quitar'),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
+  @override
+  Widget build(BuildContext context) {
+    final toast = widget.onToast;
+    final card = Theme.of(context).colorScheme.surfaceContainerLowest;
+    const radius = Radius.circular(22);
+    return Scaffold(
+      appBar: GlassAppBar(title: const Text('Deslizar para quitar')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          for (var i = 0; i < _rows.length; i++)
+            GlassSwipeActions(
+              key: ValueKey(_rows[i]),
+              // Arriba la primera fila, abajo la última: la tarjeta.
+              borderRadius: BorderRadius.vertical(
+                top: i == 0 ? radius : Radius.zero,
+                bottom: i == _rows.length - 1 ? radius : Radius.zero,
+              ),
+              trailingActions: [
+                GlassSwipeAction(
+                  icon: Icons.delete_outline,
+                  label: 'Quitar',
+                  destructive: true,
+                  confirm: i == _rows.length - 1
+                      ? () => _confirm(_rows[i])
+                      : null,
+                  onPressed: () {},
+                ),
+                GlassSwipeAction(
+                  icon: Icons.more_horiz,
+                  label: 'Más',
+                  color: Colors.grey,
+                  onPressed: () => toast('Más: ${_rows[i]}'),
+                ),
+              ],
+              leadingActions: [
+                GlassSwipeAction(
+                  icon: Icons.mark_email_read_outlined,
+                  label: 'Leída',
+                  color: Colors.blue,
+                  onPressed: () => toast('Leída: ${_rows[i]}'),
+                ),
+                GlassSwipeAction(
+                  icon: Icons.push_pin_outlined,
+                  label: 'Fijar',
+                  color: Colors.orange,
+                  onPressed: () => toast('Fijada: ${_rows[i]}'),
+                ),
+              ],
+              onDismissed: () => setState(() => _rows.removeAt(i)),
+              child: Material(
+                color: card,
+                child: ListTile(
+                  minTileHeight: 76,
+                  title: Text(_rows[i]),
+                  subtitle: const Text('1 × \$5,00'),
+                  trailing: const Text('\$5,00'),
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -132,7 +132,7 @@ void main() {
   });
 
   testWidgets(
-    '.plain en iOS 26+: el UIMenu del sistema sobre un ícono sin vidrio',
+    '.plain en iOS 26+: la misma vista del menú que la barra, sin vidrio',
     (tester) async {
       GlassSupport.debugNativeOverride = true;
       await tester.pumpWidget(
@@ -143,25 +143,31 @@ void main() {
             tooltip: 'Adjuntar',
             sections: _attach,
             size: 40,
+            foregroundColor: Colors.teal,
             onSelected: (_) {},
           ),
           platform: TargetPlatform.iOS,
         ),
       );
-      final native = tester.widget<CNPopupMenuButton>(
-        find.byType(CNPopupMenuButton),
-      );
-      expect(native.buttonStyle, CNButtonStyle.plain);
-      expect(native.buttonIcon?.name, 'paperclip');
-      expect(native.semanticLabel, 'Adjuntar');
-      expect(native.items, hasLength(3));
-      final first = native.items.first as CNPopupMenuItem;
-      expect(first.label, 'Galería');
-      expect(first.icon?.name, 'photo.on.rectangle');
-      expect(
-        tester.getSize(find.byType(CNPopupMenuButton)),
-        const Size(40, 40),
-      );
+      // Un solo componente de menú: el de la barra (que oculta el botón
+      // mientras el menú está abierto), no el CNPopupMenuButton.
+      expect(find.byType(CNPopupMenuButton), findsNothing);
+      final view = tester.widget<UiKitView>(find.byType(UiKitView));
+      expect(view.viewType, kGlassMenuGroupViewType);
+      final params = view.creationParams! as Map;
+      expect(params['plain'], isTrue);
+      expect(params['size'], 40.0);
+      expect(params['iconSize'], 21.0);
+      final item = (params['items'] as List).single as Map;
+      expect(item['sfSymbol'], 'paperclip');
+      expect(item['label'], 'Adjuntar');
+      expect(item['iconColor'], Colors.teal.toARGB32());
+      final options =
+          ((item['sections'] as List).first as Map)['items'] as List;
+      expect(options, hasLength(3));
+      expect(options.first, containsPair('label', 'Galería'));
+      expect(options.first, containsPair('sfSymbol', 'photo.on.rectangle'));
+      expect(tester.getSize(find.byType(UiKitView)), const Size(40, 40));
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 2));
     },
