@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
-import 'package:material_expressive_kit/material_expressive_kit.dart'
-    show M3LargeTitleScrollView;
+import 'material/material.dart' show M3LargeTitleScrollView;
 
 import 'glass_bar_group.dart';
 import 'glass_buttons.dart';

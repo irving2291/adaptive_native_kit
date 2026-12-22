@@ -1,5 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:material_expressive_kit/material_expressive_kit.dart';
+import 'material/material.dart';
 
 import 'glass_support.dart';
 import 'glass_theme.dart';

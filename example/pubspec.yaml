@@ -1,5 +1,5 @@
-name: liquid_glass_kit_example
-description: Shows every liquid_glass_kit component.
+name: adaptive_native_kit_example
+description: Shows every adaptive_native_kit component.
 publish_to: none
 version: 1.0.0+1
 
@@ -10,7 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
-  liquid_glass_kit:
+  adaptive_native_kit:
     path: ../
 
 dev_dependencies:

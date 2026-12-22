@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_kit/liquid_glass_kit.dart';
+import 'package:adaptive_native_kit/adaptive_native_kit.dart';
 
 /// Todos los controles de iOS 26 del kit, agrupados como en la HIG
 /// (Selección y entrada, Estado, Presentación, Menús y acciones,

@@ -1,6 +1,6 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
-import 'package:material_expressive_kit/material_expressive_kit.dart';
+import 'material/material.dart';
 
 import 'glass_buttons.dart';
 import 'glass_menu.dart';

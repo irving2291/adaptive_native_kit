@@ -1,9 +1,16 @@
-/// Liquid Glass components for Flutter: native on iOS 26+ (UIKit and
-/// SwiftUI views embedded as platform views), each with a Flutter fallback
-/// for earlier iOS and a Material 3 one on Android. Colors come from
-/// [LiquidGlassTheme].
+/// Adaptive native UI for Flutter: one widget per component that is the real
+/// iOS 26 Liquid Glass control on iPhone and iPad (UIKit and SwiftUI views
+/// embedded as platform views), a Cupertino fallback on earlier iOS, and
+/// Material 3 / Material 3 Expressive on Android.
 ///
-/// See README.md for the full component table.
+/// - `Glass*` widgets and `showGlass*` functions are the adaptive API: use
+///   them in app code. Colors come from [LiquidGlassTheme].
+/// - `M3*` widgets are the Material 3 half (what each `Glass*` widget draws
+///   on Android); they can also be used on their own. Colors come from the
+///   app's `ColorScheme` and [MaterialExpressiveTheme].
+///
+/// See README.md for the component tables and `skills/adaptive-native-kit/`
+/// for the guide for AI coding agents.
 library;
 
 export 'src/glass_app_bar.dart';
@@ -29,3 +36,4 @@ export 'src/glass_text_fields.dart';
 export 'src/glass_theme.dart';
 export 'src/glass_value_controls.dart';
 export 'src/measure_height.dart';
+export 'src/material/material.dart';

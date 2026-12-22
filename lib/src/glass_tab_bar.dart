@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
-import 'package:material_expressive_kit/material_expressive_kit.dart'
+import 'material/material.dart'
     show M3NavItem, M3NavigationBar, M3NavigationRail;
 
 import 'glass_buttons.dart';

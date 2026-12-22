@@ -8,7 +8,7 @@ import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_kit/liquid_glass_kit.dart';
+import 'package:adaptive_native_kit/adaptive_native_kit.dart';
 
 const _accent = Color(0xFFD81B87);
 

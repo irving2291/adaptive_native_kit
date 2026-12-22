@@ -1,6 +1,6 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
-import 'package:material_expressive_kit/material_expressive_kit.dart'
+import 'material/material.dart'
     show M3IconButtonStyle, M3MenuButton, M3MenuItem, M3MenuSection;
 
 import 'glass_bar_group.dart';

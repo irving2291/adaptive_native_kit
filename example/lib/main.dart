@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_kit/liquid_glass_kit.dart';
+import 'package:adaptive_native_kit/adaptive_native_kit.dart';
 
 import 'catalog.dart';
 
@@ -13,7 +13,7 @@ class ExampleApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'liquid_glass_kit',
+      title: 'adaptive_native_kit',
       theme: ThemeData(colorSchemeSeed: Colors.indigo),
       darkTheme: ThemeData(
         colorSchemeSeed: Colors.indigo,

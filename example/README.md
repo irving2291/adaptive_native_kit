@@ -1,4 +1,4 @@
-# liquid_glass_kit_example
+# adaptive_native_kit_example
 
 A new Flutter project.
 

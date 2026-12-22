@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_kit/liquid_glass_kit.dart';
-import 'package:liquid_glass_kit_example/main.dart';
+import 'package:adaptive_native_kit/adaptive_native_kit.dart';
+import 'package:adaptive_native_kit_example/main.dart';
 
 void main() {
   testWidgets('la app de ejemplo arranca con las pestañas y el título', (

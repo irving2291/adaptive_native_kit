@@ -1,0 +1,18 @@
+# adaptive_native_kit
+
+> Flutter package with one widget per UI component that is native on every device: the real iOS 26 Liquid Glass control (UIKit/SwiftUI platform view) on iPhone and iPad, a Cupertino fallback on older iOS, and Material 3 / Material 3 Expressive on Android. Import `package:adaptive_native_kit/adaptive_native_kit.dart`. Use the `Glass*` widgets and `showGlass*` functions in app code; `M3*` widgets are the Android half (theme from a seed color, edge-to-edge, window size classes, snackbars).
+
+Key rules: use a kit piece instead of loose Material/Cupertino widgets; no hard-coded colors (LiquidGlassThemeData + ColorScheme); Liquid Glass only on bars and floating controls, never on content; every icon needs an `sfSymbol` and every icon-only control a `tooltip`; branch with `GlassSupport.isNative(context)` / `GlassSupport.usesMaterial(context)`, not `Platform.isIOS`; touch targets 44 pt (iOS) / 48 dp (Android).
+
+## Docs
+
+- [Agent skill: which component to use, iOS 26 HIG and Material 3 rules, examples](skills/adaptive-native-kit/SKILL.md)
+- [API reference: every constructor and function signature](skills/adaptive-native-kit/references/api.md)
+- [AGENTS.md: using and changing the package](AGENTS.md)
+- [README: component tables (iOS 26 / Android / older iOS)](README.md)
+- [CHANGELOG](CHANGELOG.md)
+
+## Optional
+
+- [Example app with every component](example/lib/catalog.dart)
+- [Publishing status](PUBLISHING.md)

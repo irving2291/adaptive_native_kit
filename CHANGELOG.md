@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.12.0
+
+El paquete pasa a llamarse **adaptive_native_kit** y une los dos que había:
+`liquid_glass_kit` (iOS) y `material_expressive_kit` (Android, 0.1.0,
+commit `8b9da07` de su repo).
+
+- Nuevo nombre e import: `package:adaptive_native_kit/adaptive_native_kit.dart`
+  (antes `package:liquid_glass_kit/liquid_glass_kit.dart` y
+  `package:material_expressive_kit/material_expressive_kit.dart`). Las APIs
+  públicas no cambian: los mismos `Glass*`, `showGlass*` y `M3*`.
+- Las piezas de Material 3 viven en `lib/src/material/` y salen por el
+  mismo import. Ya no hay dependencia por git (pub.dev no las admite) ni
+  hace falta `dependency_overrides` en las apps.
+- El podspec es `ios/adaptive_native_kit.podspec`. Se conservan a propósito
+  la clase `LiquidGlassKitPlugin`, el tipo de vista
+  `liquid_glass_kit/menu_group` y su canal (cambiarlos pide Swift y Dart a
+  la vez, verificados en un iPhone).
+- Repo: `irving2291/adaptive_native_kit` (GitHub redirige el nombre viejo).
+- Guía para agentes de IA: `AGENTS.md` (y `CLAUDE.md`, que lo importa),
+  la skill `skills/adaptive-native-kit/SKILL.md` con su referencia de API
+  (`references/api.md`, generada con `tool/api_reference.sh`) y `llms.txt`.
+  El README la enlaza.
+- Las pruebas de `material_expressive_kit` pasan a `test/material/`.
+- Licencia MIT (antes privada) y listo para `dart pub publish`: ya no lleva
+  `publish_to: none`. Publicarlo lo hace el dueño (ver PUBLISHING.md).
+- Sin cambios de comportamiento.
+
 ## 0.11.0
 
 Los componentes de iOS 26 que faltaban, según la HIG (Components) y
@@ -263,3 +290,30 @@ producción, sin nada propio de esa app.
 - Nuevo en Swift: `GlassMenuGroup`, la cápsula de botones unidos con menús con
   secciones dentro (`GlassEffectContainer` + `glassEffectUnion` + `Menu` con
   `Section`).
+
+## material_expressive_kit 0.1.0
+
+- Primera versión: la mitad de Android de `liquid_glass_kit`.
+- `M3Support.isMaterial`: Material 3 en Android (y Fuchsia, Linux,
+  Windows); en iOS y macOS cada pieza deja el lugar a quien la usa.
+- `MaterialExpressiveThemeData` / `MaterialExpressiveTheme`: cortes de las
+  clases de ventana y colores de marca, como extensión del tema o widget.
+- `M3Theme.colorScheme` (`ColorScheme.fromSeed` con todos los roles
+  tonales, más los colores de marca encima) y `M3Theme.textTheme` (la
+  escala de M3). `TextStyle.emphasized` y los resortes de `M3Motion`.
+- `M3SystemBars`: edge-to-edge en Android 14 y anteriores y las dos barras
+  del sistema transparentes, sin velo.
+- `M3WindowWidth`: compact, medium, expanded, large y extraLarge.
+- `M3IconButton` (estándar, tonal y lleno, siempre con 48 dp), `M3Badge` y
+  `M3FloatingButton`.
+- `M3TopAppBar` (small, con subtítulo) y `M3ActionBar`.
+- `M3SearchField` (`SearchBar` de M3 en el contenido).
+- `M3ComposerBar` y `M3ComposerAction`: barra de escribir con 48 dp, onda y
+  nombre para TalkBack.
+- `M3NavigationBar` y `M3NavigationRail`, con el ícono relleno en el
+  destino elegido.
+- `M3LargeTitleScrollView`: top app bar large o medium que se encoge.
+- `M3MenuButton`, `M3SelectMenu` y `m3MenuChildren`: menús de M3 con
+  títulos de sección, íconos de 24 dp y filas de 48 dp.
+- `M3Notice`: snackbar abajo y anuncio para TalkBack.
+- `M3SelectionAppBar`: barra contextual del modo selección.

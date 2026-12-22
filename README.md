@@ -1,11 +1,26 @@
-# liquid_glass_kit
+# adaptive_native_kit
 
-**iOS 26 Liquid Glass components for Flutter.** On iPhone and iPad with
-iOS 26 or later each widget is the real UIKit / SwiftUI control (embedded as
-a platform view), so it gets the system's glass, morphing and haptics. On
-earlier iOS it falls back to Cupertino widgets, and on Android to Material 3
-(via `material_expressive_kit`). It ships no colors or strings of its own:
-the accent and the rest come from `LiquidGlassTheme`.
+**Adaptive native UI for Flutter: one widget per component, native on every
+device.** On iPhone and iPad with iOS 26 or later each widget is the real
+UIKit / SwiftUI control (embedded as a platform view), so it gets the
+system's Liquid Glass, morphing and haptics. On earlier iOS it falls back to
+Cupertino widgets, and on Android it is Material 3 / Material 3 Expressive
+(the `M3*` widgets in `lib/src/material/`). It ships no colors or strings of
+its own: they come from the app's `ColorScheme`, `LiquidGlassTheme` and
+`MaterialExpressiveTheme`.
+
+> Formerly two packages: `liquid_glass_kit` (iOS) and
+> `material_expressive_kit` (Android), merged in 0.12.0. The widget names
+> (`Glass*`, `M3*`) did not change; only the import did:
+> `package:adaptive_native_kit/adaptive_native_kit.dart`.
+
+**For AI coding agents** (Claude Code, Codex, Cursor…): read
+[`AGENTS.md`](AGENTS.md) and the skill
+[`skills/adaptive-native-kit/SKILL.md`](skills/adaptive-native-kit/SKILL.md)
+— which component to use for each need on iOS and Android, the iOS 26 HIG
+and Material 3 rules, verified examples and common mistakes. Copy the
+folder to `.claude/skills/` to install it as a Claude Code skill. Also
+[`llms.txt`](llms.txt).
 
 Covers the HIG components for iOS: tab bar (with search tab and bottom
 accessory), toolbars and bar button groups, large titles, glass and
@@ -15,12 +30,14 @@ segmented controls, sliders, steppers, toggles, wheel / menu / inline
 pickers, date and time pickers, color wells, progress bars, activity
 indicators, page controls, gauges, grouped lists with swipe actions,
 disclosure groups, text / secure / multiline fields, token fields, badges
-and scroll edge effects. See the tables below (in Spanish) and the example
-app.
+and scroll edge effects; and on Android the Material 3 equivalents plus
+theme from a seed color, edge-to-edge system bars, window size classes,
+navigation bar / rail, snackbars and the selection bar. See the tables below
+(in Spanish) and the example app.
 
 | Android (Material 3) | | |
 |---|---|---|
-| ![Android catalog 1](https://raw.githubusercontent.com/irving2291/liquid_glass_kit/main/doc/screenshots/android_catalog.png) | ![Android catalog 2](https://raw.githubusercontent.com/irving2291/liquid_glass_kit/main/doc/screenshots/android_catalog_2.png) | ![Android catalog 3](https://raw.githubusercontent.com/irving2291/liquid_glass_kit/main/doc/screenshots/android_catalog_3.png) |
+| ![Android catalog 1](https://raw.githubusercontent.com/irving2291/adaptive_native_kit/main/doc/screenshots/android_catalog.png) | ![Android catalog 2](https://raw.githubusercontent.com/irving2291/adaptive_native_kit/main/doc/screenshots/android_catalog_2.png) | ![Android catalog 3](https://raw.githubusercontent.com/irving2291/adaptive_native_kit/main/doc/screenshots/android_catalog_3.png) |
 
 iOS 26 screenshots (native Liquid Glass) are pending: they need an iPhone or
 the Xcode 26 simulator (see PUBLISHING.md).
@@ -28,11 +45,13 @@ the Xcode 26 simulator (see PUBLISHING.md).
 ---
 
 
-Componentes de **Liquid Glass** para Flutter. En un iPhone o iPad con
+Componentes nativos en cada dispositivo para Flutter. En un iPhone o iPad con
 **iOS 26 o posterior** cada pieza es una vista nativa de UIKit o SwiftUI
-(metida como platform view); en iOS anterior y en Android, cada una dibuja un
-respaldo en Flutter. No trae colores, textos ni modelos de ninguna app: el
-color de acento y lo demás se configuran con `LiquidGlassTheme`.
+(metida como platform view) con **Liquid Glass**; en iOS anterior dibuja un
+respaldo de Cupertino en Flutter y en Android, la pieza de **Material 3**
+de `lib/src/material/`. No trae colores, textos ni modelos de ninguna app: el
+color de acento y lo demás se configuran con `LiquidGlassTheme` y
+`MaterialExpressiveTheme`.
 
 Se apoya en [`cupertino_native_better`](https://pub.dev/packages/cupertino_native_better)
 (2.24.2, fijado) para los controles nativos y suma una vista propia en
@@ -40,7 +59,7 @@ SwiftUI: la **cápsula de botones unidos con menús con secciones** (ver abajo).
 
 ## Componentes
 
-| Pieza | iOS 26+ (nativo) | Android (material_expressive_kit) e iOS < 26 (respaldo) |
+| Pieza | iOS 26+ (nativo) | Android (Material 3, `lib/src/material/`) e iOS < 26 (respaldo) |
 |---|---|---|
 | `GlassAppBar` | La barra de arriba sin fondo: volver de vidrio (cerrar si la pantalla es un diálogo), título y subtítulo centrados, acciones (`items`) juntas en una cápsula con menú nativo si llevan `sections`, `UIScrollEdgeEffect` `.soft` detrás | Android: `M3TopAppBar`. iOS < 26: el `AppBar` de siempre, con `backgroundColor` e `IconButton` |
 | `GlassActionBar` | Barra de acciones de abajo sin franja: estado corto a la izquierda y botones de vidrio, el principal (`prominent`) teñido a la derecha | `fallback` (la barra de la app); si no, Android: `M3ActionBar`, iOS < 26: una barra con botones de Material |
@@ -89,10 +108,8 @@ Cuándo hay vidrio nativo: `GlassSupport.isNative(context)` (iOS 26+ de verdad,
 con la plataforma del tema en iOS). En pruebas, `GlassSupport.debugNativeOverride`.
 
 Cuándo hay Material 3: `GlassSupport.usesMaterial(context)` (la plataforma del
-tema es Android). Ahí cada pieza usa la de
-[`material_expressive_kit`](https://github.com/irving2291/material_expressive_kit)
-(dependencia por git con tag; una app que lo copia con git subtree lo pone
-también en `dependency_overrides` con `path:`), y los
+tema es Android). Ahí cada pieza usa la de Material 3 de `lib/src/material/`
+(ver «Piezas de Material 3» abajo), y los
 `iconButtonFallbackBuilder` y `searchFieldFallbackBuilder` de la app quedan
 solo para iOS anterior a 26.
 
@@ -160,12 +177,55 @@ del kit que los cubre.
   las medidas de iOS.
 - **Menús «Liquid Glass» en Android**: no existen; se usa Material 3.
 
+## Piezas de Material 3
+
+La mitad de Android (antes el paquete `material_expressive_kit`). Cada
+pieza `Glass*` usa la suya en Android sin cambiar las llamadas de la app;
+también se pueden usar solas. El `ColorScheme` y el `TextTheme` del tema
+mandan, y lo demás se configura con `MaterialExpressiveThemeData`.
+
+| Pieza | Qué es | Pieza `Glass*` que la usa en Android |
+|---|---|---|
+| `M3Support.isMaterial` | Si la pantalla usa Material (por la plataforma del tema) | — |
+| `M3Theme.colorScheme` / `textTheme` | `ColorScheme.fromSeed` con la marca encima; escala tipográfica de M3 | — (tema de la app) |
+| `M3SystemBars` | Edge-to-edge y barras del sistema transparentes | — (arranque de la app) |
+| `M3WindowWidth` | Clases de ancho de ventana (600 / 840 / 1200 / 1600 dp) | — |
+| `M3IconButton`, `M3Badge` | Botón de ícono con 48 dp, globo, estándar / tonal / lleno | `GlassBarButton`, `GlassIconButton`, `GlassBackButton`, botones de `GlassBarGroup` |
+| `M3FloatingButton` | Botón redondo elevado de 48 dp | `GlassFloatingButton` |
+| `M3TopAppBar` | Top app bar small con subtítulo | `GlassAppBar` |
+| `M3ActionBar` | Barra de acciones de abajo | `GlassActionBar` |
+| `M3SearchField` | `SearchBar` de M3 | `GlassSearchField` |
+| `M3ComposerBar`, `M3ComposerAction` | Barra de escribir | `GlassComposerBar` |
+| `M3NavigationBar`, `M3NavigationRail` | Barra de navegación y riel, con el ícono relleno al elegir | `GlassTabBar`, `GlassSidebar` |
+| `M3LargeTitleScrollView` | Top app bar large o medium que se encoge al bajar | `GlassLargeTitleList` |
+| `M3MenuButton`, `M3SelectMenu`, `m3MenuChildren` | Menús de M3 (`MenuAnchor`) con secciones, íconos de 24 y filas de 48 | menús de `GlassBarButton` y `GlassSelectMenu` |
+| `M3Notice` | Snackbar abajo, con anuncio para TalkBack | — (avisos de la app) |
+| `M3SelectionAppBar` | Barra contextual del modo selección | — (pantallas de la app) |
+
+```dart
+final scheme = M3Theme.colorScheme(
+  seed: const Color(0xFF00A884),
+  brightness: Brightness.light,
+  brand: (s) => s.copyWith(primary: const Color(0xFF00A884)),
+);
+ThemeData(
+  colorScheme: scheme,
+  textTheme: M3Theme.textTheme(scheme),
+  extensions: const [MaterialExpressiveThemeData()],
+);
+
+// Al arrancar, en Android:
+await M3SystemBars.enableEdgeToEdge();
+// Y en el builder de MaterialApp:
+AnnotatedRegion(value: M3SystemBars.style(Theme.of(context).brightness), child: child);
+```
+
 ## Uso
 
 ```yaml
 dependencies:
-  liquid_glass_kit:
-    path: packages/liquid_glass_kit   # copia con git subtree, ver abajo
+  adaptive_native_kit:
+    path: packages/adaptive_native_kit   # copia con git subtree, ver abajo
 ```
 
 ```dart
@@ -232,7 +292,7 @@ trae `sections`, `GlassBarGroup` usa la vista propia del kit
   con título lo muestra en gris y las sin título se separan con una línea,
   como un `UIMenu` con hijos `.displayInline`. `destructive` usa
   `Button(role: .destructive)`.
-- Canal `liquid_glass_kit/menu_group_<id>`: Dart manda `update`; la vista
+- Canal `liquid_glass_kit/menu_group_<id>` (nombre histórico, se conserva): Dart manda `update`; la vista
   manda `pressed {index}` y `selected {index, value}`.
 
 Los botones de esta cápsula llevan globo (`badge`, `badgeColor`,
@@ -261,18 +321,18 @@ app que lo usa (Xcode Cloud).
 
 ## Usarlo desde una app con git subtree
 
-Las apps lo llevan copiado en `packages/liquid_glass_kit` con
+Las apps lo llevan copiado en `packages/adaptive_native_kit` con
 [git subtree](https://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging#_subtree_merge)
 (sin credenciales en el CI de la app, porque el código queda dentro del repo):
 
 ```sh
 # primera vez
-git subtree add --prefix packages/liquid_glass_kit \
-  https://github.com/irving2291/liquid_glass_kit.git v0.1.0 --squash
+git subtree add --prefix packages/adaptive_native_kit \
+  https://github.com/irving2291/adaptive_native_kit.git v0.12.0 --squash
 
 # actualizar a otra versión
-git subtree pull --prefix packages/liquid_glass_kit \
-  https://github.com/irving2291/liquid_glass_kit.git v0.2.0 --squash
+git subtree pull --prefix packages/adaptive_native_kit \
+  https://github.com/irving2291/adaptive_native_kit.git v0.13.0 --squash
 ```
 
 Los cambios se hacen aquí (en este repo), con su versión y tag; la app solo
@@ -293,5 +353,5 @@ hace `subtree pull`.
 
 ## Licencia
 
-Por ahora privada (ver [LICENSE](LICENSE)). Antes de publicarlo en pub.dev
-hay que elegir una licencia abierta: ver [PUBLISHING.md](PUBLISHING.md).
+MIT (ver [LICENSE](LICENSE)). Las dependencias conservan las suyas:
+`cupertino_native_better` (MIT) y Flutter (BSD-3-Clause).

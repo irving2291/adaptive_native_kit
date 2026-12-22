@@ -2,7 +2,7 @@
 // altura completa; antes y en Android, la réplica de siempre.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_kit/liquid_glass_kit.dart';
+import 'package:adaptive_native_kit/adaptive_native_kit.dart';
 
 Widget _host(Widget child, {double bottom = 34}) => MaterialApp(
   theme: ThemeData(platform: TargetPlatform.iOS),
