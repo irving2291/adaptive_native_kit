@@ -7,10 +7,12 @@ import UIKit
 // can open a menu with titled sections and separators.
 //
 // One glass layer only: a `Capsule()` (radius = height / 2) with
-// `.glassEffect(.regular.interactive())`, behind the buttons. No
+// `.glassEffect(.regular.interactive())` around the buttons. No
 // `GlassEffectContainer` and no `.glassEffectUnion` of circles: blending
-// separate shapes is what made the edge of the group wavy. The glass is a
-// background, so the buttons on top take the taps.
+// separate shapes is what made the edge of the group wavy. The glass is
+// applied to the row of buttons itself (not as a `.background`), so a touch
+// on a button also reaches the interactive glass: it grows and glows under
+// the finger. Buttons that come and go are animated with a spring.
 //
 // A button with sections is a SwiftUI `Menu` whose content is `Section`s: a
 // titled section shows its title in gray, untitled ones are split by a
@@ -235,15 +237,17 @@ struct LGKGroupView: View {
           ForEach(model.items) { item in
             cell(for: item)
               .frame(width: single ? Self.height : model.itemWidth, height: Self.height)
+              // A button that comes or goes melts in and out of the glass.
+              .transition(.opacity.combined(with: .scale(scale: 0.6)))
           }
         }
         .frame(height: Self.height)
-        .background {
-          Capsule()
-            .fill(Color.clear)
-            .glassEffect(groupGlass, in: Capsule())
-            .opacity(hidden ? 0 : 1)
-        }
+        // The glass wraps the buttons (it is not a background behind
+        // them): that way the touch on a button reaches the interactive
+        // glass, which grows a little and glows under the finger, as the
+        // bar buttons of iOS 26 do. While a menu is open the glass is
+        // `.identity` (none), so the button disappears into the menu.
+        .glassEffect(hidden ? .identity : groupGlass, in: Capsule())
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
@@ -395,7 +399,14 @@ final class LGKMenuGroupPlatformView: NSObject, FlutterPlatformView {
     if let iconSize = (dict["iconSize"] as? NSNumber)?.doubleValue { model.iconSize = CGFloat(iconSize) }
     if let itemWidth = (dict["itemWidth"] as? NSNumber)?.doubleValue { model.itemWidth = CGFloat(itemWidth) }
     if let spacing = (dict["spacing"] as? NSNumber)?.doubleValue { model.spacing = CGFloat(spacing) }
-    model.items = lgkParseItems(dict["items"] as? [[String: Any]] ?? [])
+    let items = lgkParseItems(dict["items"] as? [[String: Any]] ?? [])
+    if !model.items.isEmpty && items.count != model.items.count {
+      // A button comes or goes: the capsule and the icons change with a
+      // spring while Flutter animates the view's width (`GlassMenuGroup`).
+      withAnimation(.bouncy(duration: 0.4)) { model.items = items }
+    } else {
+      model.items = items
+    }
   }
 }
 

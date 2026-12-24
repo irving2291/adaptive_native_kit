@@ -120,6 +120,11 @@ class LiquidGlassThemeData extends ThemeExtension<LiquidGlassThemeData> {
   /// only a capsule on iOS 26+); null uses a `CupertinoSearchTextField`.
   final GlassSearchFieldFallbackBuilder? searchFieldFallbackBuilder;
 
+  /// The fallback glow and bounce when a glass control is touched
+  /// (`GlassPressEffect`, the stand-in for iOS 26's interactive glass before
+  /// iOS 26 and on Android). True by default; false turns it off everywhere.
+  final bool pressEffect;
+
   const LiquidGlassThemeData({
     this.accentColor,
     this.accentInkColor,
@@ -138,6 +143,7 @@ class LiquidGlassThemeData extends ThemeExtension<LiquidGlassThemeData> {
     this.wideLayoutMinWidth = 840,
     this.iconButtonFallbackBuilder,
     this.searchFieldFallbackBuilder,
+    this.pressEffect = true,
   });
 
   @override
@@ -159,6 +165,7 @@ class LiquidGlassThemeData extends ThemeExtension<LiquidGlassThemeData> {
     double? wideLayoutMinWidth,
     GlassIconButtonFallbackBuilder? iconButtonFallbackBuilder,
     GlassSearchFieldFallbackBuilder? searchFieldFallbackBuilder,
+    bool? pressEffect,
   }) => LiquidGlassThemeData(
     accentColor: accentColor ?? this.accentColor,
     accentInkColor: accentInkColor ?? this.accentInkColor,
@@ -181,6 +188,7 @@ class LiquidGlassThemeData extends ThemeExtension<LiquidGlassThemeData> {
         iconButtonFallbackBuilder ?? this.iconButtonFallbackBuilder,
     searchFieldFallbackBuilder:
         searchFieldFallbackBuilder ?? this.searchFieldFallbackBuilder,
+    pressEffect: pressEffect ?? this.pressEffect,
   );
 
   @override
@@ -215,6 +223,7 @@ class LiquidGlassThemeData extends ThemeExtension<LiquidGlassThemeData> {
       wideLayoutMinWidth: near.wideLayoutMinWidth,
       iconButtonFallbackBuilder: near.iconButtonFallbackBuilder,
       searchFieldFallbackBuilder: near.searchFieldFallbackBuilder,
+      pressEffect: near.pressEffect,
     );
   }
 }

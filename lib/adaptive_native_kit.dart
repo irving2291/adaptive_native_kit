@@ -17,13 +17,17 @@ export 'src/glass_app_bar.dart';
 export 'src/glass_bar_group.dart';
 export 'src/glass_buttons.dart';
 export 'src/glass_controls.dart';
+export 'src/glass_expanding_search.dart'
+    show GlassExpandingSearch, GlassSearchController, kGlassSearchGroupViewType;
 export 'src/glass_composer_bar.dart';
 export 'src/glass_large_title.dart';
 export 'src/glass_lists.dart';
 export 'src/glass_menu.dart';
-export 'src/glass_menu_group.dart';
+export 'src/glass_menu_group.dart'
+    hide kGlassEagerGestures, kGlassOutset, glassMenuGroupParams;
 export 'src/glass_overlays.dart';
 export 'src/glass_pickers.dart';
+export 'src/glass_press_effect.dart' hide glassPressFallback;
 export 'src/glass_progress.dart';
 export 'src/glass_search_field.dart';
 export 'src/glass_select_menu.dart';

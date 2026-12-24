@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'adaptive_native_kit'
-  s.version          = '0.12.1'
+  s.version          = '0.13.0'
   s.summary          = 'Adaptive native UI for Flutter: iOS 26 Liquid Glass and Android Material 3.'
   s.description      = <<-DESC
 Native Liquid Glass components for Flutter on iOS 26+: grouped glass buttons

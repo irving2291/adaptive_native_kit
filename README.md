@@ -23,7 +23,10 @@ folder to `.claude/skills/` to install it as a Claude Code skill. Also
 [`llms.txt`](llms.txt).
 
 Covers the HIG components for iOS: tab bar (with search tab and bottom
-accessory), toolbars and bar button groups, large titles, glass and
+accessory), toolbars and bar button groups, an expanding search (a search
+button that morphs into a full-width field with a close button, with the
+liquid merge-and-split of iOS 26 glass and a Flutter fallback), the
+interactive glow-and-bounce on touch, large titles, glass and
 prominent-glass buttons, close button, pull-down and pop-up menus, context
 menus with preview, action sheets, alerts, sheets with detents, popovers,
 segmented controls, sliders, steppers, toggles, wheel / menu / inline
@@ -69,7 +72,9 @@ SwiftUI: la **cápsula de botones unidos con menús con secciones** (ver abajo).
 | `GlassIconButton` | `UIButton` `.glass()` redondo | Android: `M3IconButton` tonal (lleno si `prominent`), 48 dp. iOS < 26: el que dé `iconButtonFallbackBuilder`, o un círculo tonal |
 | `GlassFloatingButton` | `UIButton` `.glass()` sobre el contenido | Android: `M3FloatingButton`. iOS < 26: círculo con sombra |
 | `GlassBarGroup` | Una sola cápsula de vidrio de 44 pt con los botones dentro (48 pt cada uno, 8 pt entre dos: dos botones = 104 × 44), menús con secciones si hay | Android: `M3IconButton` uno al lado del otro. iOS < 26: `IconButton` |
-| `GlassMenuGroup` | La vista propia (SwiftUI) de todos los botones de barra: **una sola capa** `Capsule()` con `.glassEffect(.regular.interactive())` detrás de los botones, SF Symbols de 22 pt peso regular escala media; los botones con menú son un `UIButton` con el `UIMenu` del sistema, y el botón se oculta mientras el menú está abierto (el menú sale de su lugar y al cerrar vuelve el botón). `plain`: el mismo botón sin vidrio | Menú desplegable de Material |
+| `GlassExpandingSearch` / `GlassSearchController` | **Buscador que se abre**: la lupa (sola o en un grupo de vidrio con otros botones, como «+») se convierte, con morph líquido, en un campo a lo ancho con la X de cerrar al lado; al cerrar vuelve a ser el botón. Una sola vista de SwiftUI: `GlassEffectContainer` con `glassEffectID` (el grupo y el campo son la misma forma de vidrio; la X sale del campo como una gota que se separa) y vidrio `.interactive()`. El texto lo escribe un campo de Flutter sobre el vidrio. `leading` (título, avatar) se desvanece al abrir | El mismo morph en Flutter con un resorte: el cuello de gota entre el campo y la X es un puente de metaball (`Path`, sin shaders); brillo y rebote al tocar. En Android, íconos y colores de Material 3 y el botón atrás cierra el buscador |
+| `GlassPressEffect` | — (el vidrio nativo ya brilla y rebota: `.interactive()`, `UIButton` `.glass()`) | El brillo que sigue al dedo y el rebote con resorte del vidrio interactivo, para controles propios. Los botones del kit ya lo llevan en su respaldo (en Android solo el rebote: la onda de Material es el brillo). Se apaga con `LiquidGlassThemeData.pressEffect: false`; con Reducir movimiento no crece |
+| `GlassMenuGroup` | La vista propia (SwiftUI) de todos los botones de barra: **una sola capa** `Capsule()` con `.glassEffect(.regular.interactive())` alrededor de los botones (así el toque llega al vidrio, que brilla y crece bajo el dedo; la vista nativa es 8 pt más grande por lado para que no se recorte), los botones que entran o salen se funden con un resorte, SF Symbols de 22 pt peso regular escala media; los botones con menú son un `UIButton` con el `UIMenu` del sistema, y el botón se oculta mientras el menú está abierto (el menú sale de su lugar y al cerrar vuelve el botón). `plain`: el mismo botón sin vidrio | Menú desplegable de Material |
 | `GlassMenuButton` | Menú de acciones (pull-down): círculo de vidrio de 44 pt con el `UIMenu` del sistema, con SF Symbol por opción, secciones con título y separadores. `GlassMenuButton.plain`: solo el ícono, sin vidrio propio, para ir dentro de otra superficie (el clip de una barra de escribir), con la misma vista (`GlassMenuGroup` `plain`). En los dos el botón se oculta mientras el menú está abierto | Menú desplegable de Material anclado al botón |
 | `GlassBackButton` | Botón redondo de vidrio con `chevron.backward` | Flecha de cada sistema |
 | `GlassTopEdge` | `UIScrollEdgeEffect` `.soft` en vez del fondo de la barra | Fondo de barra de un color |
@@ -128,7 +133,8 @@ del kit que los cubre.
 | Navigation bar con título grande | `GlassAppBar`, `GlassLargeTitleList` | Título de 34 pt que se va al subir; barra sin fondo con `UIScrollEdgeEffect` |
 | Toolbars / grupos de botones | `GlassActionBar`, `GlassBarGroup`, `GlassMenuGroup`, `GlassBarButton` | Cápsula única de 44 pt, 48 pt por botón, 8 pt entre botones |
 | Tab bar (minimizar, búsqueda, accesorio) | `GlassTabBar`, `GlassSidebar` | `search` = `UISearchTab`; `bottomAccessory` en línea al recogerse |
-| Search field | `GlassSearchField`, `GlassTabBar(search:)` | Campo en cápsula en el contenido; la pestaña de búsqueda es nativa |
+| Search field | `GlassSearchField`, `GlassTabBar(search:)`, `GlassExpandingSearch` | Campo en cápsula en el contenido; la pestaña de búsqueda es nativa; la búsqueda minimizada en un botón (`searchToolbarBehavior(.minimize)`) que se abre en el campo con morph |
+| Liquid Glass interactivo y morph | `GlassMenuGroup`, `GlassExpandingSearch`, `GlassPressEffect` | `.interactive()` (brillo y rebote al tocar); `GlassEffectContainer` + `glassEffectID` (fusión y separación) dentro de una misma pieza |
 | Buttons (glass, glassProminent, clear) | `GlassButton`, `GlassIconButton`, `GlassTextButton`, `GlassFloatingButton` | `UIButton.Configuration` `.glass()` / `.prominentGlass()` / `.clearGlass()` |
 | Close button | `GlassCloseButton` | `xmark` de vidrio |
 | Pull-down buttons / menus | `GlassMenuButton`, menús de `GlassBarGroup` | `UIMenu` con secciones; el botón se oculta mientras el menú está abierto |
@@ -164,7 +170,8 @@ del kit que los cubre.
   distintas, un botón que se vuelve menú o popover): cada pieza nativa es
   una platform view separada, y el sistema solo funde o transforma vidrio
   dentro de un mismo `GlassEffectContainer`. El kit lo usa dentro de una
-  vista (los botones de `GlassMenuGroup`), no entre widgets de Flutter.
+  vista (los botones que entran y salen de `GlassMenuGroup`, el grupo que se
+  vuelve campo en `GlassExpandingSearch`), no entre widgets de Flutter.
 - **Vidrio sobre contenido de Flutter en tiempo real**: el vidrio nativo
   refracta lo que hay detrás de la platform view; las piezas dibujadas en
   Flutter (popover, accesorio) ponen el vidrio como fondo, sin la lente que
@@ -254,6 +261,32 @@ ThemeData(extensions: const [LiquidGlassThemeData(accentColor: Color(0xFF5B5BD6)
 
 La app de ejemplo (`example/`) muestra todas las piezas.
 
+### Buscador que se abre
+
+```dart
+// Cerrado: el avatar al principio; «+» y la lupa en un grupo de vidrio al
+// final. Al tocar la lupa el grupo se estira hasta ser el campo y la X sale
+// de él; al cerrar vuelve a ser el botón y borra el texto.
+GlassExpandingSearch(
+  placeholder: 'Buscar',
+  leading: const CircleAvatar(child: Icon(Icons.person)),
+  actions: [
+    GlassBarItem(icon: Icons.add, sfSymbol: 'plus', tooltip: 'Nuevo', onPressed: create),
+  ],
+  onChanged: filter,
+  onSubmitted: search,
+  onClose: () => filter(''),
+  // Opcional: abrir o cerrar desde fuera.
+  searchController: searchController,
+)
+```
+
+Colores y tamaños: `color` (el vidrio del respaldo), `iconColor`,
+`textStyle`, `placeholderStyle`, `cursorColor`, `height`, `gap`; íconos
+`searchSfSymbol` / `searchIcon` / `materialSearchIcon` y `closeIcon` /
+`materialCloseIcon`. Los botones de `actions` llevan `onPressed`, número y
+punto, sin menús.
+
 ### Botones unidos con un menú con secciones dentro
 
 ```dart
@@ -328,7 +361,7 @@ Las apps lo llevan copiado en `packages/adaptive_native_kit` con
 ```sh
 # primera vez
 git subtree add --prefix packages/adaptive_native_kit \
-  https://github.com/irving2291/adaptive_native_kit.git v0.12.0 --squash
+  https://github.com/irving2291/adaptive_native_kit.git v0.13.0 --squash
 
 # actualizar a otra versión
 git subtree pull --prefix packages/adaptive_native_kit \
@@ -347,6 +380,12 @@ hace `subtree pull`.
 - HIG, Sheets: https://developer.apple.com/design/human-interface-guidelines/sheets
 - `glassEffect(_:in:)`: https://developer.apple.com/documentation/swiftui/view/glasseffect(_:in:)
 - `GlassEffectContainer`: https://developer.apple.com/documentation/swiftui/glasseffectcontainer
+- `glassEffectID(_:in:)`: https://developer.apple.com/documentation/swiftui/view/glasseffectid(_:in:)
+- `Glass.interactive(_:)`: https://developer.apple.com/documentation/swiftui/glass/interactive(_:)
+- Applying Liquid Glass to custom views: https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views
+- `UIGlassEffect` / `UIGlassContainerEffect`: https://developer.apple.com/documentation/uikit/uiglasseffect, https://developer.apple.com/documentation/uikit/uiglasscontainereffect
+- `searchToolbarBehavior(_:)`: https://developer.apple.com/documentation/swiftui/view/searchtoolbarbehavior(_:)
+- HIG, Search fields: https://developer.apple.com/design/human-interface-guidelines/search-fields
 - `UIScrollEdgeEffect`: https://developer.apple.com/documentation/uikit/uiscrolledgeeffect
 - Adopting Liquid Glass: https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass
 - HIG, Components: https://developer.apple.com/design/human-interface-guidelines/components

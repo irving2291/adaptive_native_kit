@@ -3,7 +3,7 @@ description: >-
   Adaptive native UI for Flutter: real iOS 26 Liquid Glass controls on iPhone
   and iPad (Cupertino on older iOS) and Material 3 Expressive on Android,
   behind one widget per component.
-version: 0.12.1
+version: 0.13.0
 homepage: https://github.com/irving2291/adaptive_native_kit
 repository: https://github.com/irving2291/adaptive_native_kit
 issue_tracker: https://github.com/irving2291/adaptive_native_kit/issues

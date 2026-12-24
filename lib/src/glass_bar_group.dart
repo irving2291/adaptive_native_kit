@@ -5,6 +5,7 @@ import 'material/material.dart';
 import 'glass_buttons.dart';
 import 'glass_menu.dart';
 import 'glass_menu_group.dart';
+import 'glass_press_effect.dart';
 import 'glass_support.dart';
 import 'glass_theme.dart';
 
@@ -136,8 +137,15 @@ class _FallbackBarButton extends StatelessWidget {
 
   const _FallbackBarButton({required this.item});
 
+  // El brillo y el rebote del vidrio de iOS 26 al tocar un botón de la barra.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glassPressFallback(
+    context,
+    enabled: item.onPressed != null || item.hasMenu || item.hasSections,
+    _button(context),
+  );
+
+  Widget _button(BuildContext context) {
     final colors = context.glassColors;
     final icon = Icon(item.icon, color: colors.secondaryForeground);
     if (item.hasSections) {

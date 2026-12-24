@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,6 +10,19 @@ import 'glass_theme.dart';
 
 /// El nombre de la vista nativa (ver `ios/Classes/LGKMenuGroupView.swift`).
 const String kGlassMenuGroupViewType = 'liquid_glass_kit/menu_group';
+
+/// Cuánto más grande que el widget es la vista nativa de vidrio por cada
+/// lado: el vidrio interactivo de iOS 26 crece bajo el dedo y, sin este
+/// margen, la platform view lo recortaría.
+const double kGlassOutset = 8;
+
+/// Los reconocedores de las vistas nativas de vidrio del kit: la vista toma
+/// el toque en cuanto el dedo se apoya. Sin esto, dentro de algo que se
+/// desplaza Flutter retiene el toque hasta saber si es un arrastre, y el
+/// vidrio solo se enteraba al soltar: no se veía el brillo ni el rebote.
+final Set<Factory<OneSequenceGestureRecognizer>> kGlassEagerGestures = {
+  Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
+};
 
 /// Los botones de vidrio de la barra en iOS 26+: uno solo es un círculo de
 /// 44 pt, y varios van en una sola cápsula de 44 pt de alto, donde cualquier
@@ -213,18 +227,41 @@ class _GlassMenuGroupState extends State<GlassMenuGroup> {
       channel.invokeMethod('update', params);
     }
     _sent = params;
+    final size = w.plain
+        ? Size.square(w.size)
+        : GlassMenuGroup.sizeFor(w.items.length);
+    final view = UiKitView(
+      viewType: kGlassMenuGroupViewType,
+      creationParams: params,
+      creationParamsCodec: const StandardMessageCodec(),
+      onPlatformViewCreated: _created,
+      gestureRecognizers: kGlassEagerGestures,
+    );
     return Semantics(
       // La vista nativa no da nombres a VoiceOver desde Flutter: van aquí.
       label: widget.items.map((i) => i.tooltip).join(', '),
-      child: SizedBox.fromSize(
-        size: w.plain
-            ? Size.square(w.size)
-            : GlassMenuGroup.sizeFor(w.items.length),
-        child: UiKitView(
-          viewType: kGlassMenuGroupViewType,
-          creationParams: params,
-          creationParamsCodec: const StandardMessageCodec(),
-          onPlatformViewCreated: _created,
+      // Si cambia el número de botones, el ancho va con una animación
+      // mientras SwiftUI mueve la cápsula y los íconos con un resorte.
+      child: TweenAnimationBuilder<Size?>(
+        tween: SizeTween(end: size),
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+        builder: (context, s, child) =>
+            SizedBox.fromSize(size: s ?? size, child: child),
+        // La vista nativa es [kGlassOutset] más grande por cada lado que el
+        // botón: el vidrio interactivo crece bajo el dedo sin recortarse.
+        // El botón ocupa y toma toques solo en su tamaño.
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: -kGlassOutset,
+              top: -kGlassOutset,
+              right: -kGlassOutset,
+              bottom: -kGlassOutset,
+              child: view,
+            ),
+          ],
         ),
       ),
     );
@@ -235,3 +272,15 @@ class _GlassMenuGroupState extends State<GlassMenuGroup> {
     for (final e in (m ?? const {}).entries) e.key: '${e.value}',
   };
 }
+
+/// Lo mismo que [GlassMenuGroup.creationParams], para las otras vistas
+/// nativas del kit que dibujan botones de barra (el buscador que se abre).
+Map<String, Object?> glassMenuGroupParams(
+  BuildContext context,
+  List<GlassBarItem> items, {
+  Color? foregroundColor,
+}) => GlassMenuGroup.creationParams(
+  context,
+  items,
+  foregroundColor: foregroundColor,
+);
