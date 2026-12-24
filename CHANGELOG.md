@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.13.0
+
+Buscador que se abre, transición líquida y brillo con rebote al tocar. La
+API sube de versión menor porque suma piezas y un valor al tema; lo que ya
+existía se usa igual.
+
+- **`GlassExpandingSearch`** (nuevo) y **`GlassSearchController`**: un botón
+  de búsqueda, solo o en un grupo de vidrio con otros (`actions`, como
+  «+»), que al tocarlo se convierte en un campo a lo ancho con la X de
+  cerrar al lado, y al cerrar vuelve a ser el botón. `controller`,
+  `placeholder`, `onChanged`, `onSubmitted`, `onOpen`, `onClose`,
+  `leading`, `autofocus`, `clearOnClose`, colores, tamaños e íconos.
+  - iOS 26+: una vista propia de SwiftUI
+    (`ios/Classes/LGKSearchGroupView.swift`, tipo
+    `liquid_glass_kit/search_group`) con `GlassEffectContainer` y
+    `glassEffectID`: el grupo y el campo son la misma forma de vidrio y la X
+    sale del campo como una gota que se separa. Vidrio `.interactive()`.
+    El texto es un campo de Flutter sobre el vidrio.
+  - iOS anterior y Android: el mismo movimiento en Flutter con un resorte y
+    un cuello de metaball entre el campo y la X (un `Path`, sin shaders).
+    En Android, íconos y colores de Material 3, y el botón atrás cierra el
+    buscador.
+- **`GlassPressEffect`** (nuevo): el brillo que sigue al dedo y el rebote
+  con resorte del vidrio interactivo de iOS 26, dibujados en Flutter. Lo
+  llevan los respaldos de `GlassIconButton`, `GlassBarButton`, los botones
+  de `GlassBarGroup`, `GlassFloatingButton`, `GlassButton` y
+  `GlassCloseButton` (en Android solo el rebote: la onda de Material ya es
+  el brillo). Con Reducir movimiento no crece.
+- **`LiquidGlassThemeData.pressEffect`** (nuevo, `true` por defecto): en
+  `false` quita el brillo y el rebote del respaldo en toda la app.
+- **`GlassMenuGroup`** (los botones de barra en iOS 26+):
+  - el vidrio `.interactive()` envuelve los botones en vez de ir de fondo
+    detrás de ellos, para que el toque llegue al vidrio (brillo y rebote);
+    con un menú abierto el vidrio pasa a `.identity`;
+  - la vista nativa es 8 pt más grande por lado que el widget, para que el
+    vidrio crezca sin recortarse (el widget ocupa lo mismo que antes);
+  - toma el toque al apoyar el dedo (`EagerGestureRecognizer`): dentro de
+    algo que se desplaza, Flutter retenía el toque hasta soltar y el vidrio
+    no llegaba a reaccionar;
+  - los botones que entran o salen se funden con un resorte y el ancho de
+    la cápsula cambia con una animación.
+- Example: «Buscador que se abre» en Piezas.
+- El Swift nuevo y el cambiado no se pudieron compilar en esta máquina
+  (Windows, sin Xcode): se verifican en Xcode Cloud / TestFlight.
+
 ## 0.12.1
 
 Sube `cupertino_native_better` a 2.25.x (`>=2.25.1 <2.26.0`, antes

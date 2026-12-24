@@ -5,6 +5,7 @@ import 'material/material.dart';
 
 import 'glass_bar_group.dart';
 import 'glass_menu_group.dart';
+import 'glass_press_effect.dart';
 import 'glass_support.dart';
 import 'glass_theme.dart';
 
@@ -65,15 +66,19 @@ class GlassIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     if (GlassSupport.usesMaterial(context)) {
       // Android: el círculo tonal de Material 3, con 48 dp de área táctil.
-      return M3IconButton(
-        icon: materialIcon ?? icon,
-        tooltip: tooltip,
-        onPressed: onPressed,
-        badge: badge ?? 0,
-        badgeColor: context.glassColors.badge,
-        style: prominent ? M3IconButtonStyle.filled : M3IconButtonStyle.tonal,
-        size: size < 40 ? size : 40,
-        iconColor: prominent ? null : iconColor,
+      return glassPressFallback(
+        context,
+        enabled: onPressed != null,
+        M3IconButton(
+          icon: materialIcon ?? icon,
+          tooltip: tooltip,
+          onPressed: onPressed,
+          badge: badge ?? 0,
+          badgeColor: context.glassColors.badge,
+          style: prominent ? M3IconButtonStyle.filled : M3IconButtonStyle.tonal,
+          size: size < 40 ? size : 40,
+          iconColor: prominent ? null : iconColor,
+        ),
       );
     }
     if (!GlassSupport.isNative(context)) {
@@ -86,9 +91,15 @@ class GlassIconButton extends StatelessWidget {
         iconColor: iconColor,
       );
       final builder = LiquidGlassTheme.of(context).iconButtonFallbackBuilder;
-      return builder != null
-          ? builder(context, spec)
-          : _DefaultCircleButton(spec: spec);
+      // El brillo y el rebote del vidrio de iOS 26, también sobre el botón
+      // propio de la app.
+      return glassPressFallback(
+        context,
+        enabled: onPressed != null,
+        builder != null
+            ? builder(context, spec)
+            : _DefaultCircleButton(spec: spec),
+      );
     }
     return _NativeGlassButton(
       sfSymbol: sfSymbol,
@@ -179,15 +190,22 @@ class GlassFloatingButton extends StatelessWidget {
       );
     }
     if (GlassSupport.usesMaterial(context)) {
-      return M3FloatingButton(
-        icon: materialIcon ?? icon,
-        tooltip: tooltip,
-        onPressed: onPressed,
-        badge: badge,
-        size: size,
+      return glassPressFallback(
+        context,
+        M3FloatingButton(
+          icon: materialIcon ?? icon,
+          tooltip: tooltip,
+          onPressed: onPressed,
+          badge: badge,
+          size: size,
+        ),
       );
     }
     final colors = context.glassColors;
+    return glassPressFallback(context, _cupertinoFallback(context, colors));
+  }
+
+  Widget _cupertinoFallback(BuildContext context, GlassColors colors) {
     return Badge(
       isLabelVisible: badge > 0,
       label: Text(badge > 99 ? '99+' : '$badge'),
@@ -312,6 +330,14 @@ class GlassBarButton extends StatelessWidget {
         ],
       );
     }
+    return glassPressFallback(
+      context,
+      enabled: onPressed != null,
+      _fallback(context),
+    );
+  }
+
+  Widget _fallback(BuildContext context) {
     final ink = context.glassColors.foreground;
     if (GlassSupport.usesMaterial(context)) {
       return M3IconButton(
@@ -496,7 +522,14 @@ class GlassButton extends StatelessWidget {
               child: child,
             );
     }
-    return expand ? SizedBox(width: double.infinity, child: b) : b;
+    final pressed = glassPressFallback(
+      context,
+      enabled: onPressed != null,
+      shape: const StadiumBorder(),
+      scale: 1.04,
+      b,
+    );
+    return expand ? SizedBox(width: double.infinity, child: pressed) : pressed;
   }
 }
 
@@ -532,25 +565,31 @@ class GlassCloseButton extends StatelessWidget {
       );
     }
     if (GlassSupport.usesMaterial(context)) {
-      return IconButton(
-        key: const Key('glass-close'),
-        tooltip: label,
-        onPressed: close,
-        icon: const Icon(Icons.close),
+      return glassPressFallback(
+        context,
+        IconButton(
+          key: const Key('glass-close'),
+          tooltip: label,
+          onPressed: close,
+          icon: const Icon(Icons.close),
+        ),
       );
     }
-    return Semantics(
-      button: true,
-      label: label,
-      child: CupertinoButton(
-        key: const Key('glass-close'),
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(kGlassButtonSize, kGlassButtonSize),
-        onPressed: close,
-        child: Icon(
-          CupertinoIcons.xmark_circle_fill,
-          size: 30,
-          color: CupertinoColors.systemGrey3.resolveFrom(context),
+    return glassPressFallback(
+      context,
+      Semantics(
+        button: true,
+        label: label,
+        child: CupertinoButton(
+          key: const Key('glass-close'),
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(kGlassButtonSize, kGlassButtonSize),
+          onPressed: close,
+          child: Icon(
+            CupertinoIcons.xmark_circle_fill,
+            size: 30,
+            color: CupertinoColors.systemGrey3.resolveFrom(context),
+          ),
         ),
       ),
     );

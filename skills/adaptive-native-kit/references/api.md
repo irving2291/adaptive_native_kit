@@ -1,6 +1,6 @@
 # API reference
 
-Generated from the source of v0.12.0 (`lib/src/`). Constructor and function
+Generated from the source of v0.13.0 (`lib/src/`). Constructor and function
 signatures: `required` marks mandatory parameters; the rest are nullable or
 have the default shown. Every name below is exported by
 `package:adaptive_native_kit/adaptive_native_kit.dart`. The doc comments in
@@ -51,6 +51,12 @@ Regenerate after API changes: see "Keeping the guide in sync" in `AGENTS.md`.
 - `GlassDateRangeFields({required value, required onChanged, required startLabel, required endLabel, firstDate, lastDate, labelStyle, dividerColor})`
 - `Future<DateTime?> showGlassDatePicker({required BuildContext context, required DateTime initial, DateTime? firstDate, DateTime? lastDate, BuildContext? anchor, String? doneLabel})`
 
+## `glass_expanding_search.dart`
+
+- `GlassSearchController({bool open = false})` (`isOpen`, `open()`, `close()`, `toggle()`)
+- `GlassExpandingSearch({required placeholder, controller, searchController, onChanged, onSubmitted, onOpen, onClose, actions = const [], leading, searchTooltip, closeTooltip, focusNode, autofocus = true, clearOnClose = true, searchSfSymbol = 'magnifyingglass', searchIcon = CupertinoIcons.search, materialSearchIcon = Icons.search, closeIcon = CupertinoIcons.xmark, materialCloseIcon = Icons.close, height = kGlassButtonSize, gap = 10, color, iconColor, textStyle, placeholderStyle, cursorColor})`
+- `GlassExpandingSearch.groupWidth(int actions, {double height = kGlassButtonSize})`
+
 ## `glass_large_title.dart`
 
 - `GlassBarActions({required actions, required child})`
@@ -90,6 +96,10 @@ Regenerate after API changes: see "Keeping the guide in sync" in `AGENTS.md`.
 - `GlassColorWell({required color, required onChanged, title, supportsAlpha = false, size = 28, semanticLabel})`
 - `List<List<Color>> glassColorGrid()`
 - `Future<Color?> showGlassColorGrid({required BuildContext context, required Color initial, String? title})`
+
+## `glass_press_effect.dart`
+
+- `GlassPressEffect({required child, shape = const StadiumBorder(), scale = 1.08, glow = true, glowColor, enabled = true})`
 
 ## `glass_progress.dart`
 
@@ -151,7 +161,7 @@ Regenerate after API changes: see "Keeping the guide in sync" in `AGENTS.md`.
 
 - `GlassIconButtonFallback({required icon, required tooltip, required onPressed, required size, badge, iconColor})`
 - `GlassSearchFieldFallback({required controller, required hint, focusNode, onChanged, onSubmitted, capsule = false})`
-- `LiquidGlassThemeData({accentColor, accentInkColor, onAccentColor, badgeColor, destructiveColor, foregroundColor, secondaryForegroundColor, mutedForegroundColor, barColor, backgroundColor, separatorColor, selectedIndicatorColor, floatingButtonColor, menuIconColor, wideLayoutMinWidth = 840, iconButtonFallbackBuilder, searchFieldFallbackBuilder})`
+- `LiquidGlassThemeData({accentColor, accentInkColor, onAccentColor, badgeColor, destructiveColor, foregroundColor, secondaryForegroundColor, mutedForegroundColor, barColor, backgroundColor, separatorColor, selectedIndicatorColor, floatingButtonColor, menuIconColor, wideLayoutMinWidth = 840, iconButtonFallbackBuilder, searchFieldFallbackBuilder, pressEffect = true})`
 - `GlassColors({required accent, required accentInk, required onAccent, required badge, required destructive, required foreground, required secondaryForeground, required mutedForeground, required bar, required background, required separator, required selectedIndicator, required floatingButton, menuIcon})`
 - `LiquidGlassTheme({required data, required child})`
 - `LiquidGlassTheme.of(BuildContext context)`

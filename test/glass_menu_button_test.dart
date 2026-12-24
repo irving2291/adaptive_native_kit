@@ -167,7 +167,11 @@ void main() {
       expect(options, hasLength(3));
       expect(options.first, containsPair('label', 'Galería'));
       expect(options.first, containsPair('sfSymbol', 'photo.on.rectangle'));
-      expect(tester.getSize(find.byType(UiKitView)), const Size(40, 40));
+      expect(tester.getSize(find.byType(GlassMenuGroup)), const Size(40, 40));
+      expect(
+        tester.getSize(find.byType(UiKitView)),
+        const Size(40 + 16, 40 + 16),
+      );
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 2));
     },

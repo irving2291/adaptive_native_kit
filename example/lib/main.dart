@@ -214,8 +214,22 @@ class _PiecesState extends State<_Pieces> {
               ),
             ),
             padding: EdgeInsets.only(bottom: bottom + 16),
-            itemCount: 9,
+            itemCount: 10,
             itemBuilder: (context, i) => switch (i) {
+              9 => ListTile(
+                key: const Key('example-expanding-search'),
+                title: const Text('Buscador que se abre'),
+                subtitle: const Text(
+                  'GlassExpandingSearch: la lupa se convierte en el campo '
+                  'con la X, con morph líquido; brillo y rebote al tocar',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => _SearchDemo(onToast: toast),
+                  ),
+                ),
+              ),
               8 => ListTile(
                 key: const Key('example-catalog'),
                 title: const Text('Todos los controles de iOS 26'),
@@ -659,6 +673,75 @@ class _ControlsDemoState extends State<_ControlsDemo> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// GlassExpandingSearch arriba de una lista: un avatar, y el grupo «+» y
+/// lupa que se abre en el campo de búsqueda con la X.
+class _SearchDemo extends StatefulWidget {
+  final ValueChanged<String> onToast;
+
+  const _SearchDemo({required this.onToast});
+
+  @override
+  State<_SearchDemo> createState() => _SearchDemoState();
+}
+
+class _SearchDemoState extends State<_SearchDemo> {
+  static const _fruits = [
+    'Manzana',
+    'Banana',
+    'Cereza',
+    'Durazno',
+    'Frambuesa',
+    'Granada',
+    'Kiwi',
+    'Limón',
+    'Mango',
+    'Naranja',
+    'Pera',
+    'Sandía',
+  ];
+
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = [
+      for (final f in _fruits)
+        if (f.toLowerCase().contains(_query.toLowerCase())) f,
+    ];
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: GlassExpandingSearch(
+                key: const Key('example-search'),
+                placeholder: 'Buscar frutas',
+                leading: GlassBackButton(fallbackIcon: Icons.arrow_back),
+                actions: [
+                  GlassBarItem(
+                    icon: Icons.add,
+                    sfSymbol: 'plus',
+                    tooltip: 'Nueva',
+                    onPressed: () => widget.onToast('Nueva'),
+                  ),
+                ],
+                onChanged: (v) => setState(() => _query = v),
+                onSubmitted: (v) => widget.onToast('Buscar «$v»'),
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                children: [for (final f in shown) ListTile(title: Text(f))],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

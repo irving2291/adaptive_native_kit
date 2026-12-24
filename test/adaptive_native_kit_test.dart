@@ -664,7 +664,14 @@ void main() {
         expect(find.byType(CNGlassButtonGroup), findsNothing);
         // Una sola cápsula de 44 pt: 48 pt por botón y 8 pt entre dos (las
         // medidas de la barra de iOS 26), con glifos de 22 pt.
-        expect(tester.getSize(find.byType(UiKitView)), const Size(104, 44));
+        expect(
+          tester.getSize(find.byType(GlassMenuGroup)),
+          const Size(104, 44),
+        );
+        expect(
+          tester.getSize(find.byType(UiKitView)),
+          const Size(104 + 16, 44 + 16),
+        );
         expect(view.creationParams, containsPair('itemWidth', 48.0));
         expect(view.creationParams, containsPair('spacing', 8.0));
         expect(view.creationParams, containsPair('iconSize', 22.0));
@@ -725,7 +732,14 @@ void main() {
         expect(find.byType(CNGlassButtonGroup), findsNothing);
         final view = tester.widget<UiKitView>(find.byType(UiKitView));
         expect(view.viewType, kGlassMenuGroupViewType);
-        expect(tester.getSize(find.byType(UiKitView)), const Size(160, 44));
+        expect(
+          tester.getSize(find.byType(GlassMenuGroup)),
+          const Size(160, 44),
+        );
+        expect(
+          tester.getSize(find.byType(UiKitView)),
+          const Size(160 + 16, 44 + 16),
+        );
         await _flush(tester);
       },
     );
@@ -749,7 +763,11 @@ void main() {
         );
         final view = tester.widget<UiKitView>(find.byType(UiKitView));
         expect(view.viewType, kGlassMenuGroupViewType);
-        expect(tester.getSize(find.byType(UiKitView)), const Size(44, 44));
+        expect(tester.getSize(find.byType(GlassMenuGroup)), const Size(44, 44));
+        expect(
+          tester.getSize(find.byType(UiKitView)),
+          const Size(44 + 16, 44 + 16),
+        );
         final item =
             ((view.creationParams! as Map)['items'] as List).single as Map;
         expect(item['sfSymbol'], 'plus');

@@ -40,6 +40,8 @@ Cupertino fallback with the same behavior.
 | Mini player / ongoing task above the tab bar | `GlassTabBar(bottomAccessory: ...)` | `tabViewBottomAccessory`, inline when minimized | Strip above the bar |
 | Bottom bar with status + Save/Publish | `GlassActionBar` + `GlassActionBarButton(prominent:)` | Floating glass buttons, no strip | `M3ActionBar` |
 | Several related bar buttons together | `GlassBarGroup` with `GlassBarItem`s | One 44 pt glass capsule, 48 pt per button | Row of 48 dp `M3IconButton`s |
+| A search button (alone or next to "+") that opens into a full-width field with a close X | `GlassExpandingSearch` (`actions:`, `leading:`, `onChanged`, `onClose`, `GlassSearchController`) | One SwiftUI view: `GlassEffectContainer` + `glassEffectID`, the group morphs into the field and the X splits off like a drop; interactive glass | Same morph drawn in Flutter (spring + metaball neck), M3 colors and icons; back button closes it |
+| A custom control that should glow and bounce like glass when touched | `GlassPressEffect` | — (native glass already does it) | Spring scale + glow under the finger (`LiquidGlassThemeData.pressEffect` turns it off) |
 | A single bar button | `GlassBarButton` / `GlassBarItem` in `GlassAppBar.items` | 44 pt glass circle, SF Symbol 22 pt | `M3IconButton` |
 | Back button over content without an app bar | `GlassBackButton` | Glass `chevron.backward` | Platform back arrow |
 | Blur under a custom top/bottom bar | `GlassScrollEdgeEffect` / `GlassTopEdge` | `UIScrollEdgeEffect` `.soft` (or `.hard`) | Solid band of `color` |
@@ -357,6 +359,29 @@ Scaffold(
 );
 ```
 
+### Search button that opens into a field (top bar)
+
+```dart
+// Closed: avatar at the start, "+" and the magnifying glass in one glass
+// group at the end. Tapping the glass morphs the group into a full-width
+// field with a close X; closing morphs it back and clears the text.
+GlassExpandingSearch(
+  placeholder: 'Search',
+  leading: const CircleAvatar(child: Icon(Icons.person)),
+  actions: [
+    GlassBarItem(
+      icon: Icons.add,
+      sfSymbol: 'plus',
+      tooltip: 'New',
+      onPressed: () {},
+    ),
+  ],
+  onChanged: (q) {},
+  onSubmitted: (q) {},
+  onClose: () {},
+)
+```
+
 ## 6. Rules
 
 1. **Kit first.** If a `Glass*` piece exists for the job, use it. Don't
@@ -404,7 +429,9 @@ Scaffold(
 ## 8. What can't be done (don't try)
 
 - Morphing glass *between* separate widgets (`glassEffectID` across
-  views): each native piece is its own platform view.
+  views): each native piece is its own platform view. Shapes morph only
+  inside one piece (`GlassExpandingSearch`, buttons coming and going in
+  one `GlassBarGroup`).
 - A native `UISheetPresentationController` hosting Flutter widgets:
   `showGlassSheet` is a replica with the system's measurements.
 - Native `UITextField` inside Flutter: fields are Flutter with iOS metrics.
